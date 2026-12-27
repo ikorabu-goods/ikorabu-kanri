@@ -353,9 +353,18 @@ function passMode(card){
  if(mode==="custom")return String(card.series.id).startsWith("custom-");
  return true;
 }
+function normQ(x){
+ return String(x||"").toLowerCase().replace(/[\s　＝=・]/g,"")
+  .replace(/ドーム/g,"dome").replace(/とうきょう/g,"tokyo");
+}
+function matchQuery(s,query){
+ if(!query)return true;
+ const hay=normQ(s.t+" "+(s.c||"")+" "+(s.kw||"")+" "+(s.note||""));
+ return hay.includes(normQ(query));
+}
 function passCommon(s,query){
  if(cat!=="すべて"&&s.c!==cat)return false;
- if(query&&!s.t.includes(query)&&!(s.c||"").includes(query))return false;
+ if(!matchQuery(s,query))return false;
  return true;
 }
 
@@ -636,7 +645,7 @@ function filterPanelHtml(){
  const counts={};allSeries().forEach(s=>counts[s.c]=(counts[s.c]||0)+1);
  const modes=[["all","ぜんぶ"],["own","持ってる"],["none","まだない"],["want","求め"],["custom","手入力"]];
  let h='<section class="panel open"><h3>絞り込み</h3>'
-  +'<input class="searchbox" id="qInput" type="search" placeholder="名前で探す（例：劇薬中毒）" value="'+esc(q)+'" aria-label="名前で探す">'
+  +'<input class="searchbox" id="qInput" type="search" placeholder="名前で探す（例：ドーム）" value="'+esc(q)+'" aria-label="名前で探す">'
   +'<div class="seg" id="modeSeg">'
   +modes.map(m=>'<button type="button" data-mode="'+m[0]+'" class="'+(mode===m[0]?"on":"")+'">'+m[1]+"</button>").join("")
   +'</div><div class="chips" id="catChips">'
@@ -746,7 +755,7 @@ function groupsFor(kind){
   if(kind==="count"||kind==="want"){
    if(!passCommon(s,q))return;
   }else{
-   if(query&&!s.t.includes(query)&&!(s.c||"").includes(query))return;
+   if(!matchQuery(s,query))return;
   }
   const st=seriesStats(s);
   if((kind==="count"||kind==="want")&&hideComplete&&st.complete)return;
@@ -758,7 +767,10 @@ function groupsFor(kind){
  });
  if(kind==="count"||kind==="want"){
   const ci=s=>CATEGORIES.indexOf(s.c);
-  groups.sort((a,b)=>ci(a.s)-ci(b.s)
+  const hot=s=>s.hot?0:1;
+  groups.sort((a,b)=>(q?hot(a.s)-hot(b.s):0)
+   ||ci(a.s)-ci(b.s)
+   ||hot(a.s)-hot(b.s)
    ||((a.s.c==="生写真"&&!a.s.m)?1:0)-((b.s.c==="生写真"&&!b.s.m)?1:0));
  }
  return groups;
