@@ -34,7 +34,7 @@ header{position:sticky;top:0;z-index:40;background:rgba(231,243,239,.94);backdro
 .helpbtn{width:44px;height:44px;border-radius:50%;background:#fff;border:2px solid var(--line);font-size:18px;font-weight:800;color:var(--sub);flex:none}
 
 /* ===== 案内行 ===== */
-.guide{display:flex;align-items:center;gap:10px;margin:10px 0 8px}
+.guide{display:flex;align-items:center;gap:8px;margin:8px 0 8px}
 .guide p{margin:0;font-weight:800;font-size:16px}
 .guide .sp{flex:1}
 .makeimg{background:var(--ink);color:#fff;border:none;border-radius:999px;min-height:44px;padding:8px 18px;font-size:15px;font-weight:800;white-space:nowrap}
@@ -79,9 +79,9 @@ header{position:sticky;top:0;z-index:40;background:rgba(231,243,239,.94);backdro
 
 /* ===== 一覧 ===== */
 #list{margin-top:12px}
-.series{background:#fff;border:2px solid var(--line);border-radius:26px;padding:14px 10px 16px;margin-bottom:20px}
+.series{background:#fff;border:2px solid var(--line);border-radius:26px;padding:12px 8px 14px;margin-bottom:18px}
 .shead{display:flex;align-items:flex-start;gap:10px}
-.shead h2{margin:0;font-size:19px;line-height:1.35;flex:1;font-weight:900}
+.shead h2{margin:0;font-size:18px;line-height:1.3;flex:1;font-weight:900}
 .wantgive{flex:none;background:#fff;border:2px solid var(--line);border-radius:999px;min-height:44px;padding:6px 14px;font-size:14px;font-weight:800}
 .smeta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:14px;font-weight:800;color:var(--sub)}
 .catpill{background:var(--mint);border-radius:999px;padding:3px 12px;color:var(--ink)}
@@ -90,10 +90,10 @@ header{position:sticky;top:0;z-index:40;background:rgba(231,243,239,.94);backdro
 .snote{margin:6px 0 0;font-size:13px;color:var(--sub);font-weight:700}
 .pbar{height:6px;border-radius:999px;background:var(--mint);margin-top:10px;overflow:hidden}
 .pbar i{display:block;height:100%;background:var(--ink);border-radius:999px;transition:width .25s}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
 @media(min-width:640px){.cards{grid-template-columns:repeat(4,1fr)}}
 @media(min-width:960px){.cards{grid-template-columns:repeat(6,1fr)}}
-.card{background:#fff;border:2px solid var(--mint);border-radius:18px;padding:6px;display:flex;flex-direction:column}
+.card{background:#fff;border:2px solid var(--mint);border-radius:18px;padding:4px;display:flex;flex-direction:column}
 .card.owned{border:2.5px solid var(--ink);box-shadow:0 4px 14px rgba(23,50,59,.16)}
 .ph{position:relative;border-radius:13px;overflow:hidden;background:var(--mint);aspect-ratio:5/7}
 .ph.multi{aspect-ratio:4/5}
@@ -102,12 +102,12 @@ header{position:sticky;top:0;z-index:40;background:rgba(231,243,239,.94);backdro
 .ph .crop{position:absolute;inset:0;background-repeat:no-repeat;opacity:0;transition:opacity .25s}
 .ph .crop.ready{opacity:1}
 .card:not(.owned) .ph .crop{opacity:0}
-.card:not(.owned) .ph .crop.ready{opacity:.55;filter:saturate(.7)}
+.card:not(.owned) .ph .crop.ready{opacity:.82;filter:saturate(.85)}
 .badge-whole{position:absolute;right:6px;bottom:6px;background:rgba(255,255,255,.92);border:1.5px solid var(--line);color:var(--sub);border-radius:999px;font-size:11px;font-weight:800;padding:1px 8px;z-index:2}
 .ph.square{aspect-ratio:1/1}
 .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
 .ph img.pose{object-fit:cover}
-.card:not(.owned) .ph img{opacity:.5;filter:saturate(.65)}
+.card:not(.owned) .ph img{opacity:.82;filter:saturate(.85)}
 .ph .noimg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--sub);text-align:center;padding:6px}
 .ph .noimg .init{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:30px;width:56px;height:56px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center}
 .ph .noimg span{font-size:12px;font-weight:800}
@@ -119,13 +119,13 @@ header{position:sticky;top:0;z-index:40;background:rgba(231,243,239,.94);backdro
 .cname{margin-top:8px;font-size:15px;font-weight:800;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cpose{font-size:13px;font-weight:700;color:var(--sub);line-height:1.3;min-height:17px}
 .csub{font-size:13px;font-weight:800;color:var(--sub);line-height:1.45;margin-top:2px}
-.ctr{display:flex;align-items:center;gap:3px;margin-top:7px}
-.ctr button{flex:1;min-width:32px;height:48px;border-radius:999px;font-size:22px;font-weight:800;line-height:1;display:flex;align-items:center;justify-content:center}
+.ctr{display:flex;align-items:center;gap:2px;margin-top:6px}
+.ctr button{flex:1;min-width:34px;height:52px;border-radius:999px;font-size:22px;font-weight:800;line-height:1;display:flex;align-items:center;justify-content:center}
 .ctr .minus{background:#fff;border:2px solid var(--line);color:var(--ink)}
 .ctr .minus:disabled{opacity:.35;cursor:default}
 .ctr .plus{background:var(--pink);border:2px solid var(--pink);color:#fff}
 .ctr .plus:active,.ctr .minus:active:not(:disabled){transform:scale(.94)}
-.ctr .n{min-width:28px;text-align:center;font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;font-size:23px;line-height:1}
+.ctr .n{min-width:24px;text-align:center;font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;font-size:21px;line-height:1}
 .ctr .n small{font-size:13px;font-weight:800;color:var(--sub);margin-right:1px}
 .transfer{width:100%;margin-top:8px;min-height:44px;border-radius:999px;border:2px solid var(--line);background:var(--mint);font-size:14px;font-weight:800;color:var(--ink)}
 .transfer:active{transform:scale(.98)}
@@ -388,11 +388,11 @@ function expectedGrid(card){
  const kind=cropKind(card),n=membersOf(card.series).length;
  if(kind==="photo")return{cols:[6],rows:n===11?6:5};
  if(kind==="mini")return{cols:[10],rows:Math.ceil(n/2)};
- if(kind==="badge")return{cols:[4,3],rows:Math.ceil(n/4)};
+ if(kind==="badge")return{cols:[4,3],rows:2};
  if(kind==="card4")return{cols:[4],rows:Math.ceil(n/4)};
  if(kind==="square")return{cols:[6],rows:8};
  if(kind==="solo")return{cols:[4],rows:3};
- return{cols:[5,4,3],rows:2};
+ return{cols:[6,5,4,3,2],rows:2};
 }
 function detectGrid(img,card){
  try{
@@ -421,14 +421,42 @@ function detectGrid(img,card){
    return out;
   };
   const exp=expectedGrid(card);
+  const kind=cropKind(card),n=membersOf(card.series).length;
   let best=null;
   for(const t of [0.02,0.05,0.08,0.11,0.14,0.17,0.2,0.25,0.3]){
    const cols=runs(col,h,w,t),rows=runs(row,w,h,t);
+   if(kind==="badge"||kind==="grid"){
+    /* 列数×行数がメンバー数とちょうど合う格子だけ採用する。
+       表裏・顔＋名前の2列1人分（pair）も認める。合わない格子で
+       切り抜くと別メンバーを表示してしまうため、その場合は全体画像に倒す。 */
+    const C=cols.length,R=rows.length;
+    if(C<2||C>6||R<2)continue;
+    const single=R===Math.ceil(n/C);
+    const pair=C%2===0&&C>=4&&R===Math.ceil(n/(C/2));
+    if(!single&&!pair)continue;
+    const ws=cols.map(c=>c[1]-c[0]),hs=rows.map(r=>r[1]-r[0]);
+    if(Math.max(...ws)>Math.min(...ws)*1.6||Math.max(...hs)>Math.min(...hs)*1.6)continue;
+    if(!best)best={cols:cols,rows:rows,pair:pair&&!single};
+    continue;
+   }
    if(exp.cols.includes(cols.length)&&rows.length>=exp.rows){
     /* セルが一番大きく取れる（しきい値が低い）ものを優先 */
     if(!best)best={cols:cols,rows:rows};
     if(t>=0.11)break;
    }
+  }
+  if(best&&(kind==="badge"||kind==="grid")){
+   /* 最終行の実際の列位置を測る（左寄せ／中央寄せは商品ごとに違う。
+      推測でずらすと最後のメンバーが別人になる） */
+   const lastRow=best.rows[best.rows.length-1];
+   const y0=Math.floor(lastRow[0]*h),y1=Math.ceil(lastRow[1]*h);
+   const colBand=new Float32Array(w);
+   for(let y=y0;y<=y1&&y<h;y++)for(let x=0;x<w;x++){
+    const i=(y*w+x)*4,r=d[i],g=d[i+1],b=d[i+2];
+    const mx=Math.max(r,g,b),mn=Math.min(r,g,b);
+    if(mx-mn>18||(r+g+b)/3<235)colBand[x]++;
+   }
+   best.lastRowCols=runs(colBand,Math.max(1,y1-y0+1),w,0.05);
   }
   return best;
  }catch(e){return null;}
@@ -461,7 +489,7 @@ function templateGrid(kind,card){
    "11":[.05,.07,.09,.046,.046,.13,.138],"12":[.044,.082,.09,.034,.046,.136,.139]}[vol];
   if(T)return mk(T[0],T[1],T[2],10,T[4],T[5],T[6],6,4,T[3]);
  }
- if(kind==="badge")return mk(.012,.23,.246,4,.12,.232,.262,3,-1,0);
+ if(kind==="badge")return null; /* 最終行の寄せ方が測れないときは全体画像に倒す */
  if(kind==="card4")return mk(.08,.194,.216,4,.046,.284,.31,3,-1,0);
  if(kind==="square")return mk(.172,.092,.098,6,.03,.098,.114,8,1,.028);
  if(kind==="solo")return{cols:[[.086,.258],[.28,.452],[.468,.646],[.662,.914]],
@@ -512,20 +540,33 @@ function cropRect(card,grid){
  }
  if(kind==="badge"||kind==="grid"){
   const cols=g.cols.length,rows=g.rows.length;
-  if(cols<3||cols>5||rows<2||cols*rows<n)return null;
+  if(cols<2||cols>6||rows<2)return null;
   /* セルの大きさがばらばらな画像（パッケージ＋本体など）は切り抜かない */
   const ws=g.cols.map(c=>c[1]-c[0]),hs=g.rows.map(r=>r[1]-r[0]);
-  if(Math.max(...ws)>Math.min(...ws)*1.45||Math.max(...hs)>Math.min(...hs)*1.45)return null;
-  if(kind==="grid"&&cols*rows!==n&&!(cols===4&&rows===3&&n===10))return null;
-  const row=Math.floor(idx/cols);
-  let col=idx%cols;
+  if(Math.max(...ws)>Math.min(...ws)*1.6||Math.max(...hs)>Math.min(...hs)*1.6)return null;
+  if(g.pair){
+   /* 表裏・顔＋名前など、1人分が横2列に並ぶ画像 */
+   const perRow=cols/2,row=Math.floor(idx/perRow),k=idx%perRow;
+   const remain=n-row*perRow;
+   if(remain<perRow){
+    /* 最終行は実測した列位置を使う。測れなければ全体画像に倒す */
+    if(!g.lastRowCols||g.lastRowCols.length!==remain*2)return null;
+    const a=g.lastRowCols[k*2],b=g.lastRowCols[k*2+1],r=g.rows[row];
+    return{x:a[0],y:r[0],w:b[1]-a[0],h:r[1]-r[0]};
+   }
+   const a=g.cols[k*2],b=g.cols[k*2+1],r=g.rows[row];
+   return{x:a[0],y:r[0],w:b[1]-a[0],h:r[1]-r[0]};
+  }
+  if(rows!==Math.ceil(n/cols))return null;
+  const row=Math.floor(idx/cols),col=idx%cols;
   const remain=n-row*cols;
-  if(remain<cols){ /* 最終行が中央寄せの場合に合わせる */
-   const off=(cols-remain)/2;
-   const base=cellRect(g,0,row);
-   if(!base)return null;
-   const pitch=cols>1?g.cols[1][0]-g.cols[0][0]:base.w;
-   return{x:base.x+pitch*(col+off),y:base.y,w:base.w,h:base.h};
+  if(remain<cols){
+   /* 最終行の寄せ方（左寄せ／中央寄せ）は実測値だけを使う。
+      以前は中央寄せと決めつけていたため、左寄せ商品（缶バッジ等）で
+      最後のメンバー（諸橋沙夏・山本杏奈など）が別人になっていた。 */
+   if(!g.lastRowCols||g.lastRowCols.length!==remain)return null;
+   const c=g.lastRowCols[col],r=g.rows[row];
+   return{x:c[0],y:r[0],w:c[1]-c[0],h:r[1]-r[0]};
   }
   return cellRect(g,col,row);
  }
