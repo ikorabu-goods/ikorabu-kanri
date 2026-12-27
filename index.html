@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>イコラブ生写真・グッズ管理 ♡</title>
+<meta name="description" content="=LOVEの生写真・グッズの手持ち・求め・譲りを数えられる管理ページ。記録はこの端末の中だけに保存されます。">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:#fff7fa;color:#2b2b2b;line-height:1.55;font-size:17px}
+header{background:#ffe3ee;border-bottom:3px solid #f28bb4;padding:18px 16px 12px}
+.wrap{max-width:980px;margin:0 auto;padding:0 14px}
+h1{font-size:25px;margin:0;color:#8e1e4f}
+h1 .heart{color:#e75480}
+.lead{margin:6px 0 0;font-size:15px;color:#5a4a50}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}
+.stat{background:#fff;border:1px solid #f3c6d8;border-radius:4px;padding:6px 12px;font-weight:700;color:#8e1e4f}
+.stat b{font-size:20px}
+nav.views{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 0}
+nav.views button{flex:1;min-width:76px;font-size:17px;font-weight:700;padding:11px 6px;border:1px solid #e0a8bf;border-radius:4px;background:#fff;color:#8e1e4f;cursor:pointer}
+nav.views button[aria-pressed="true"]{background:#d6336c;color:#fff;border-color:#d6336c}
+.filters{margin:16px 0 4px;display:grid;gap:10px}
+label{font-weight:700;color:#8e1e4f;font-size:15px;display:block;margin-bottom:4px}
+input,select{width:100%;font-size:17px;padding:10px;border:1px solid #e0a8bf;border-radius:4px;background:#fff;color:#2b2b2b}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tabs button{font-size:15px;padding:8px 10px;border:1px solid #e0a8bf;border-top:4px solid #f28bb4;border-radius:0;background:#fff;color:#2b2b2b;cursor:pointer}
+.tabs button[aria-pressed="true"]{background:#d6336c;color:#fff;border-color:#d6336c;font-weight:700}
+.count{color:#7a4459;font-weight:700;margin:14px 0 0}
+h2.series{font-size:18px;margin:26px 0 0;padding:8px 10px;background:#ffe3ee;border:1px solid #f3c6d8;border-left:5px solid #f28bb4;color:#8e1e4f}
+h2.series .cat{font-size:13px;background:#fff;border:1px solid #f3c6d8;border-radius:3px;padding:1px 7px;margin-right:8px;color:#d6336c;vertical-align:2px}
+h2.series .note{display:block;font-size:13px;font-weight:400;color:#7a4459;margin-top:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:10px;margin-top:10px}
+.card{background:#fff;border:1px solid #f0d0dd;border-radius:4px;padding:8px;display:flex;flex-direction:column;gap:6px}
+.card.zero .ph{opacity:.45}
+.ph{aspect-ratio:3/4;background:linear-gradient(160deg,#ffeef4,#ffd9e7);border:1px dashed #f0a8c4;border-radius:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#b04a72;text-align:center;padding:6px;overflow:hidden;position:relative}
+.ph .mname{font-weight:700;font-size:16px;color:#8e1e4c}
+.ph .cut{font-size:14px}
+.ph .noimg{font-size:12px;color:#c27a97}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.card .who{font-weight:700;font-size:15px}
+.card .who span{color:#d6336c}
+.row{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:14px}
+.row .lab{color:#5a4a50;font-weight:700;white-space:nowrap}
+.ctr{display:flex;align-items:center;gap:2px}
+.ctr button{width:34px;height:34px;font-size:19px;font-weight:700;border:1px solid #e0a8bf;border-radius:4px;background:#fff;color:#8e1e4f;cursor:pointer;line-height:1}
+.ctr button.plus{background:#d6336c;color:#fff;border-color:#d6336c}
+.ctr .n{min-width:30px;text-align:center;font-weight:700;font-size:17px}
+.want{font-size:14px;font-weight:700;color:#d6336c;min-height:21px}
+.want.done{color:#7a9a7e}
+.more{display:block;width:100%;margin:24px 0;padding:14px;font-size:17px;font-weight:700;background:#fff;border:1px solid #e0a8bf;border-radius:4px;color:#8e1e4f;cursor:pointer}
+.panel{background:#fff;border:1px solid #f3c6d8;border-radius:4px;padding:14px;margin:20px 0}
+.panel h2{margin:0 0 8px;font-size:19px;color:#8e1e4f}
+.panel p{margin:6px 0;font-size:15px;color:#5a4a50}
+.panel form{display:grid;gap:10px;margin-top:10px}
+.panel .btn{background:#d6336c;color:#fff;border:none;border-radius:4px;font-size:17px;font-weight:700;padding:12px;cursor:pointer}
+.custom-item{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid #f0d0dd;padding:8px 0;font-size:15px}
+.custom-item button{border:1px solid #e0a8bf;background:#fff;border-radius:4px;padding:6px 10px;color:#8e1e4f;cursor:pointer}
+footer{margin:32px 0 48px;border-top:1px solid #f3c6d8;padding-top:14px;color:#5a4a50;font-size:14px}
+.empty{margin:28px 0;text-align:center;color:#7a4459;font-weight:700}
+@media(max-width:480px){.grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}h1{font-size:22px}}
+</style></head><body>
+<header><div class="wrap">
+<h1>イコラブ生写真・グッズ管理 <span class="heart">♡</span></h1>
+<p class="lead">手持ち・求め・譲りを数えるページです。記録はこの端末の中だけに保存されます（名前やアカウントはいりません）。</p>
+<div class="stats" id="stats"></div>
+<nav class="views" id="views">
+<button data-view="all" aria-pressed="true">かぞえる</button>
+<button data-view="own" aria-pressed="false">手持ち</button>
+<button data-view="want" aria-pressed="false">求め</button>
+<button data-view="give" aria-pressed="false">譲り</button>
+</nav>
+</div></header>
+<main class="wrap">
+<div class="filters">
+<div><label for="q">名前で探す</label><input id="q" type="search" placeholder="例：劇薬中毒、ミニフォト、缶バッジ"></div>
+<div><label for="cat">種類</label><select id="cat"></select></div>
+<div><label>メンバー</label><div class="tabs" id="memberTabs"></div></div>
+</div>
+<p class="count" id="count"></p>
+<div id="list"></div>
+<button class="more" id="more" hidden>もっと見る</button>
+
+<section class="panel">
+<h2>一覧にないものを手入力で追加</h2>
+<p>会場限定など、ここに載っていないグッズは自分で足せます。足したものもこの端末に保存されます。</p>
+<form id="addForm">
+<div><label for="fName">グッズ名</label><input id="fName" required placeholder="例：○○公演 会場限定生写真セット"></div>
+<div><label for="fCat">種類</label><select id="fCat"></select></div>
+<div><label for="fMember">メンバー</label><select id="fMember"></select></div>
+<div><label for="fCuts">ポーズ／カット（カンマで区切る）</label><input id="fCuts" placeholder="例：ヒキ,チュウ,ヨリ（空なら1種類）"></div>
+<button class="btn" type="submit">追加する</button>
+</form>
+<div id="customList"></div>
+</section>
+
+<section class="panel">
+<h2>載っている範囲について</h2>
+<p id="scopeNote"></p>
+<p>封入生写真など、メンバーごとの画像が確認できないものは、全体の画像で代用せず「画像なし」と表示しています。</p>
+</section>
+<footer>=LOVEのファンが使うための非公式の管理ページです。</footer>
+</main>
+<script src="data.js"></script>
+<script>
+const MEMBERS=["大谷映美里","大場花菜","音嶋莉沙","齋藤樹愛羅","齊藤なぎさ","佐々木舞香","佐竹のん乃","髙松瞳","瀧脇笙古","野口衣織","諸橋沙夏","山本杏奈"];
+const M10=["大谷映美里","大場花菜","音嶋莉沙","齋藤樹愛羅","佐々木舞香","髙松瞳","瀧脇笙古","野口衣織","諸橋沙夏","山本杏奈"];
+const M11=[...M10,"齊藤なぎさ"], M12=[...M11,"佐竹のん乃"];
+const COLORS={"全員":"#f28bb4","大谷映美里":"#f7a8c4","大場花菜":"#f5a623","音嶋莉沙":"#7ec8e3","齋藤樹愛羅":"#f78fb3","佐々木舞香":"#b8b8b8","髙松瞳":"#e64545","瀧脇笙古":"#f2c94c","野口衣織":"#9b7ed9","諸橋沙夏":"#5b8def","山本杏奈":"#6fbf73","齊藤なぎさ":"#8fd0e8","佐竹のん乃":"#f2a65a"};
+const CATEGORIES=["生写真","ミニフォト","缶バッジ","CD封入","DVD・Blu-ray封入","カード・ステッカー","アクリル・キーホルダー","アパレル・バッグ","うちわ・ペンライト","紙もの・本","その他"];
+const KEY="ikorabu-kanri-v1";
+let store={counts:{},custom:[]};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.counts)store=s;}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){}}
+let view="all", member="全員", shown=24;
+function membersOf(s){
+ if(Array.isArray(s.m))return s.m;
+ if(s.m==="10")return M10; if(s.m==="11")return M11; if(s.m==="12")return M12;
+ if(s.m==="none")return [null];
+ return [null];
+}
+function allSeries(){return SERIES.concat(store.custom);}
+function cardsOf(s){
+ const out=[];
+ membersOf(s).forEach(m=>{
+  (s.cuts&&s.cuts.length?s.cuts:[""]).forEach(cut=>{
+   out.push({id:s.id+"|"+(m||"")+"|"+cut,series:s,member:m,cut:cut});
+  });
+ });
+ return out;
+}
+function rec(id){return store.counts[id]||{o:0,t:0,g:0};}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");}
+const catSel=document.getElementById("cat"), fCat=document.getElementById("fCat");
+function fillCats(){
+ const counts={};allSeries().forEach(s=>counts[s.c]=(counts[s.c]||0)+1);
+ catSel.innerHTML="";
+ ["すべて",...CATEGORIES].forEach(c=>{
+  const o=document.createElement("option");o.value=c;
+  o.textContent=c==="すべて"?"すべて（"+allSeries().length+"シリーズ）":c+"（"+(counts[c]||0)+"）";
+  catSel.appendChild(o);
+ });
+ fCat.innerHTML=CATEGORIES.map(c=>'<option>'+c+"</option>").join("");
+}
+const fMember=document.getElementById("fMember");
+fMember.innerHTML='<option value="none">メンバーなし（全体・集合など）</option><option value="10">現メンバー10人分</option><option value="11">11人分（齊藤なぎさ含む）</option><option value="12">12人分（卒業メンバー含む）</option>'
+ +MEMBERS.map(m=>'<option value="one:'+m+'">'+m+"だけ</option>").join("");
+const tabs=document.getElementById("memberTabs");
+["全員",...MEMBERS].forEach(m=>{
+ const b=document.createElement("button");b.type="button";b.textContent=m;
+ b.style.borderTopColor=COLORS[m]||"#f28bb4";
+ b.setAttribute("aria-pressed",m===member?"true":"false");
+ b.onclick=()=>{member=m;shown=24;[...tabs.children].forEach(x=>x.setAttribute("aria-pressed",x.textContent===m?"true":"false"));render();};
+ tabs.appendChild(b);
+});
+document.getElementById("views").addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;
+ view=b.dataset.view;shown=24;
+ [...document.getElementById("views").children].forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));
+ render();
+});
+document.getElementById("q").addEventListener("input",()=>{shown=24;render();});
+catSel.addEventListener("change",()=>{shown=24;render();});
+document.getElementById("more").onclick=()=>{shown+=24;render(true);};
+function inView(r){
+ if(view==="own")return r.o>0;
+ if(view==="want")return r.t-r.o>0;
+ if(view==="give")return r.g>0;
+ return true;
+}
+function ctr(id,field,label,val){
+ return '<div class="row"><span class="lab">'+label+'</span><span class="ctr">'
+ +'<button type="button" data-id="'+esc(id)+'" data-f="'+field+'" data-d="-1" aria-label="'+label+'を減らす">−</button>'
+ +'<span class="n">'+val+'</span>'
+ +'<button type="button" class="plus" data-id="'+esc(id)+'" data-f="'+field+'" data-d="1" aria-label="'+label+'を増やす">＋</button></span></div>';
+}
+function cardHtml(card){
+ const r=rec(card.id), want=Math.max(0,r.t-r.o);
+ const img=card.series.img?'<img src="'+esc(card.series.img)+'" alt="" loading="lazy" onerror="this.remove()">':"";
+ const ph='<div class="ph" style="border-top:5px solid '+(COLORS[card.member]||"#f28bb4")+'">'+img
+  +'<span class="mname">'+esc(card.member||"メンバー確認中")+"</span>"
+  +(card.cut?'<span class="cut">'+esc(card.cut)+"</span>":"")
+  +'<span class="noimg">画像なし</span></div>';
+ const wantHtml=r.t>0?(want>0?'<div class="want">あと'+want+"枚ほしい</div>":'<div class="want done">目標までそろったよ</div>'):'<div class="want"></div>';
+ return '<div class="card'+(r.o===0?" zero":"")+'">'+ph
+  +'<div class="who">'+esc(card.member||"メンバー確認中")+(card.cut?" <span>"+esc(card.cut)+"</span>":"")+"</div>"
+  +ctr(card.id,"o","持ってる",r.o)
+  +ctr(card.id,"t","集めたい",r.t)
+  +wantHtml
+  +ctr(card.id,"g","譲り",r.g)
+  +"</div>";
+}
+function render(keepScroll){
+ const q=document.getElementById("q").value.trim();
+ const cat=catSel.value;
+ const groups=[];
+ allSeries().forEach(s=>{
+  if(cat!=="すべて"&&s.c!==cat)return;
+  if(q&&!s.t.includes(q)&&!(s.c||"").includes(q))return;
+  let cards=cardsOf(s);
+  if(member!=="全員")cards=cards.filter(c=>c.member===member||c.member===null);
+  cards=cards.filter(c=>inView(rec(c.id)));
+  if(cards.length)groups.push({s:s,cards:cards});
+ });
+ const totalCards=groups.reduce((a,g)=>a+g.cards.length,0);
+ const viewName={all:"",own:"手持ち：",want:"求め：",give:"譲り："}[view];
+ document.getElementById("count").textContent=viewName+groups.length+"シリーズ・"+totalCards+"種類"
+  +(member!=="全員"?"（"+member+"の分＋メンバー確認中を含む）":"");
+ let h="";
+ groups.slice(0,shown).forEach(g=>{
+  h+='<h2 class="series"><span class="cat">'+esc(g.s.c)+"</span>"+esc(g.s.t)
+   +(g.s.note?'<span class="note">'+esc(g.s.note)+"</span>":"")+"</h2>";
+  h+='<div class="grid">'+g.cards.map(cardHtml).join("")+"</div>";
+ });
+ document.getElementById("list").innerHTML=h||'<p class="empty">ここにはまだ何もありません。「かぞえる」で枚数を入れてみてね。</p>';
+ document.getElementById("more").hidden=groups.length<=shown;
+ renderStats();renderCustom();
+}
+function renderStats(){
+ let o=0,w=0,g=0;
+ Object.values(store.counts).forEach(r=>{o+=r.o||0;w+=Math.max(0,(r.t||0)-(r.o||0));g+=r.g||0;});
+ document.getElementById("stats").innerHTML=
+  '<span class="stat">手持ち <b>'+o+"</b>枚</span>"
+ +'<span class="stat">求め あと<b>'+w+"</b>枚</span>"
+ +'<span class="stat">譲り <b>'+g+"</b>枚</span>";
+}
+function renderCustom(){
+ const el=document.getElementById("customList");
+ if(!store.custom.length){el.innerHTML="";return;}
+ el.innerHTML="<p><b>自分で追加したもの</b></p>"+store.custom.map(s=>
+  '<div class="custom-item"><span>'+esc(s.c)+"："+esc(s.t)+'</span><button type="button" data-del="'+esc(s.id)+'">消す</button></div>').join("");
+}
+document.getElementById("list").addEventListener("click",e=>{
+ const b=e.target.closest("button[data-f]");if(!b)return;
+ const id=b.dataset.id,f=b.dataset.f,d=+b.dataset.d;
+ const r=store.counts[id]||{o:0,t:0,g:0};
+ r[f]=Math.max(0,(r[f]||0)+d);
+ if(r.o===0&&r.t===0&&r.g===0)delete store.counts[id];else store.counts[id]=r;
+ save();
+ const y=window.scrollY;render();window.scrollTo(0,y);
+});
+document.getElementById("customList").addEventListener("click",e=>{
+ const b=e.target.closest("button[data-del]");if(!b)return;
+ store.custom=store.custom.filter(s=>s.id!==b.dataset.del);
+ Object.keys(store.counts).forEach(k=>{if(k.startsWith(b.dataset.del+"|"))delete store.counts[k];});
+ save();fillCats();render();
+});
+document.getElementById("addForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const name=document.getElementById("fName").value.trim();if(!name)return;
+ const cuts=document.getElementById("fCuts").value.split(/[,、]/).map(x=>x.trim()).filter(Boolean);
+ const mv=fMember.value;
+ const m=mv.startsWith("one:")?[mv.slice(4)]:mv;
+ store.custom.push({id:"custom-"+Date.now(),c:fCat.value,t:name,m:m,cuts:cuts.length?cuts:[""],note:"自分で追加したもの"});
+ save();e.target.reset();fillCats();shown=24;render();
+ document.getElementById("count").scrollIntoView({behavior:"smooth"});
+});
+document.getElementById("scopeNote").textContent=SCOPE_NOTE;
+fillCats();render();
+</script></body></html>
