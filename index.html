@@ -310,9 +310,20 @@ function imgOf(card){
  const s=card.series;
  if(s.c==="CD封入"||s.c==="DVD・Blu-ray封入")return null;
  if(card.member&&s.mimg&&s.mimg[card.member])return s.mimg[card.member];
+ /* 公式ショップ商品ページのメンバー別画像（500×500にその人分だけ）。
+    全員集合画像から切り抜くより約3倍の解像度で表示できる。 */
+ if(card.member&&s.mimgs){
+  const i=membersOf(s).indexOf(card.member);
+  if(i>=0&&s.mimgs[i])return "https://storage-store.plusmember.jp/upload/save_image/"+s.mimgs[i];
+ }
  return s.img||null;
 }
-function isMemberImg(card){return !!(card.member&&card.series.mimg&&card.series.mimg[card.member]);}
+function isMemberImg(card){
+ const s=card.series;
+ if(!card.member)return false;
+ if(s.mimg&&s.mimg[card.member])return true;
+ return !!(s.mimgs&&s.mimgs[membersOf(s).indexOf(card.member)]);
+}
 function cutLabel(cut){
  if(!cut)return "";
  if(/^\d+$/.test(cut))return "カット"+cut;
@@ -381,8 +392,16 @@ function memberIndex(card){
 }
 function cropKind(card){
  const s=card.series;
- if(!card.member||isMemberImg(card)||!s.img)return null;
+ if(!card.member)return null;
  const cuts=s.cuts||[""];
+ if(isMemberImg(card)){
+  /* メンバー別画像の中のカット切り抜き（生写真3ポーズ／ミニフォト5／4カット2×2） */
+  if(cuts.length===3&&(s.c==="生写真"||s.c==="カード・ステッカー"))return "m3";
+  if(cuts.length===5&&s.c==="ミニフォト")return "mmini";
+  if(cuts.length===4&&s.c==="カード・ステッカー")return "m4";
+  return null; /* 1カットはメンバー画像をそのまま表示 */
+ }
+ if(!s.img)return null;
  if(s.c==="生写真"&&cuts.length===3)return "photo";
  if(s.c==="生写真"&&Array.isArray(s.m)&&cuts.length===12)return "solo";
  if(s.c==="ミニフォト"&&cuts.length===5)return "mini";
@@ -401,6 +420,9 @@ function expectedGrid(card){
  if(kind==="card4")return{cols:[4],rows:Math.ceil(n/4)};
  if(kind==="square")return{cols:[6],rows:8};
  if(kind==="solo")return{cols:[4],rows:3};
+ if(kind==="m3")return{cols:[3],rows:1};
+ if(kind==="mmini")return{cols:[3],rows:2};
+ if(kind==="m4")return{cols:[2],rows:2};
  return{cols:[6,5,4,3,2],rows:2};
 }
 function detectGrid(img,card){
@@ -434,7 +456,7 @@ function detectGrid(img,card){
   let best=null;
   for(const t of [0.02,0.05,0.08,0.11,0.14,0.17,0.2,0.25,0.3]){
    const cols=runs(col,h,w,t),rows=runs(row,w,h,t);
-   if(kind==="badge"||kind==="grid"){
+ if(kind==="badge"||kind==="grid"){
     /* 列数×行数がメンバー数とちょうど合う格子だけ採用する。
        表裏・顔＋名前の2列1人分（pair）も認める。合わない格子で
        切り抜くと別メンバーを表示してしまうため、その場合は全体画像に倒す。 */
@@ -503,6 +525,12 @@ function templateGrid(kind,card){
  if(kind==="square")return mk(.172,.092,.098,6,.03,.098,.114,8,1,.028);
  if(kind==="solo")return{cols:[[.086,.258],[.28,.452],[.468,.646],[.662,.914]],
   rows:[[.08,.332],[.374,.626],[.666,.918]]};
+ if(kind==="m3")return mk(.04,.29,.315,3,.29,.42,0,1,-1,0);
+ if(kind==="mmini")return mk(.09,.24,.275,3,.09,.39,.44,2,-1,0);
+ if(kind==="m4"){
+  if(/4カット/.test(card.series.t))return mk(.295,.175,.19,2,.21,.32,.335,2,-1,0);
+  return mk(.035,.45,.475,2,.025,.46,.485,2,-1,0);
+ }
  return null;
 }
 function cropRect(card,grid){
@@ -546,6 +574,19 @@ function cropRect(card,grid){
   const q=(cutNum-1)%2,qr=Math.floor((cutNum-1)/2);
   return{x:cell.x+cell.w*(0.07+0.435*q),y:cell.y+cell.h*(0.115+0.385*qr),
    w:cell.w*0.425,h:cell.h*0.375};
+ }
+ if(kind==="m3"){
+  const i=pose>=0?pose:cutNum-1;
+  if(g.cols.length!==3||!(i>=0&&i<3))return null;
+  return cellRect(g,i,0);
+ }
+ if(kind==="mmini"){
+  if(g.cols.length!==3||g.rows.length<2||!(cutNum>=1&&cutNum<=5))return null;
+  return cutNum<=3?cellRect(g,cutNum-1,0):cellRect(g,cutNum-4,1);
+ }
+ if(kind==="m4"){
+  if(g.cols.length!==2||g.rows.length<2||!(cutNum>=1&&cutNum<=4))return null;
+  return cellRect(g,(cutNum-1)%2,Math.floor((cutNum-1)/2));
  }
  if(kind==="badge"||kind==="grid"){
   const cols=g.cols.length,rows=g.rows.length;
