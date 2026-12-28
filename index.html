@@ -419,7 +419,7 @@ footer{text-align:center;color:var(--sub);font-size:12.5px;font-weight:700;margi
 </div></nav>
 <div class="overlay" id="sheetOverlay"><div class="sheet" id="sheetBody" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast"></div>
-<script src="data.js?v=20261228-1233"></script>
+<script src="data.js?v=20261228-1239"></script>
 <script>
 "use strict";
 const MEMBERS=["大谷映美里","大場花菜","音嶋莉沙","齋藤樹愛羅","齊藤なぎさ","佐々木舞香","佐竹のん乃","髙松瞳","瀧脇笙古","野口衣織","諸橋沙夏","山本杏奈"];
@@ -847,7 +847,7 @@ function watchCrops(){
 /* ===== 状態 ===== */
 let view="home"; /* home|collection|list|detail|trade|image|stats|mypage */
 let detailId=null, detailBack="list", detailMode="all", detailMember=null, detailFilter="all";
-let listCat="すべて", listQ="", listSort="new", listShown=40;
+let listCat="すべて", listQ="", listSort="new", listShown=40, listView="set", listCardShown=6;
 let colQ="", colMember="すべて", colShown=60, colSort="new";
 let tradeTab="deals", listTab="give", tradeMember="すべて", tradeSort="new", tradeSel=new Set(), tradeShown=60;
 let dealId=null, dealQ="", dealFilter="すべて";
@@ -1061,19 +1061,50 @@ function renderList(){
   &&(listMember==="すべて"||membersOf(s).includes(listMember))
   &&!(hideEnc&&(s.c==="CD封入"||s.c==="DVD・Blu-ray封入")));
  list=sortedSeries(list);
+ const cardMode=listView==="cards";
  let h='<div class="chips" id="catChips">'
   +["すべて"].concat(CATEGORIES).map(c=>'<button type="button" data-cat="'+esc(c)+'" class="'+(listCat===c?"on":"")+'">'+esc(c)+'</button>').join("")
   +'</div>'+memChipsHtml(listMember,"listmember")
   +(listMember!=="すべて"?'<button type="button" class="morebtn" data-memberpage="'+esc(listMember)+'">'+esc(listMember)+'のグッズ全部を見る</button>':"")
   +'<div class="searchrow"><input class="searchbox" id="listQ" type="search" placeholder="セット名・衣装で検索（例：ドーム）" value="'+esc(listQ)+'" aria-label="検索"></div>'
+  +'<div class="seg" id="listViewSeg">'
+  +[["set","セットで見る"],["cards","カードで全部見る"]].map(v=>
+   '<button type="button" data-listview="'+v[0]+'" class="'+(listView===v[0]?"on":"")+'">'+v[1]+'</button>').join("")
+  +'</div>'
   +'<div class="selrow"><select class="sel" id="listSort" aria-label="並び替え">'
   +[["new","販売順（新しい順）"],["old","販売順（古い順）"],["name","名前順"],["rate","所持率が高い順"],["missing","残りが多い順"]]
    .map(o=>'<option value="'+o[0]+'"'+(listSort===o[0]?" selected":"")+'>'+o[1]+'</option>').join("")
   +'</select><button type="button" class="sel" id="addOpen2" style="font-weight:800;color:var(--deep)">＋手入力で追加</button></div>';
  if(!list.length)h+=emptyHtml("見つかりませんでした","検索や種類を変えてみてね。");
- else{
+ else if(!cardMode){
   h+=list.slice(0,listShown).map(setRowHtml).join("");
   if(list.length>listShown)h+='<button type="button" class="morebtn" id="listMore">もっと見る（あと'+(list.length-listShown)+'セット）</button>';
+ }else{
+  /* カテゴリの全カードを1つの一覧で。その場で数を入れられる */
+  const groups=list.map(s=>({s:s,cards:cardsOf(s).filter(c=>
+   listMember==="すべて"||c.member===listMember)})).filter(g=>g.cards.length);
+  const totalCards=groups.reduce((a,g)=>a+g.cards.length,0);
+  h+='<p style="font-weight:800;color:var(--sub);margin:2px 2px 4px">'
+   +esc(listCat==="すべて"?"全カテゴリ":listCat)+' <span class="num">'+groups.length+'</span> セット・<span class="num">'+totalCards+'</span> 種'
+   +'　そのままスクロールして数を入れられます</p>';
+  if(!groups.length)h+=emptyHtml("見つかりませんでした","検索やメンバーを変えてみてね。");
+  else{
+   let lastCat=null;
+   groups.slice(0,listCardShown).forEach(g=>{
+    if(listCat==="すべて"&&g.s.c!==lastCat){
+     lastCat=g.s.c;
+     const catGroups=groups.filter(x=>x.s.c===lastCat);
+     h+='<div class="cathead">♡ '+esc(lastCat)+'<span class="cnt">'+catGroups.length+'セット・'
+      +catGroups.reduce((a,x)=>a+x.cards.length,0)+'種</span></div>';
+    }
+    h+='<button type="button" class="serieshead" data-set="'+esc(g.s.id)+'"><span>'+esc(g.s.t)+'</span>'
+     +'<span class="meta">'+(g.s.d?String(g.s.d).slice(0,4)+"/"+String(g.s.d).slice(4,6)+"・":"")
+     +'所持 '+g.cards.filter(c=>rec(c.id).o>0).length+'/'+g.cards.length+'種 ›</span></button>'
+     +'<div class="cards">'+g.cards.map(c=>detailCardHtml(c,false)).join("")+'</div>';
+   });
+   if(groups.length>listCardShown)
+    h+='<button type="button" class="morebtn" id="listMore">もっと見る（あと'+(groups.length-listCardShown)+'セット）</button>';
+  }
  }
  return h+scopeHtml();
 }
@@ -2342,7 +2373,7 @@ function bindMain(){
  const main=$("main");
  main.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
  main.querySelectorAll("[data-allmembers]").forEach(b=>b.onclick=()=>{
-  listMember="すべて";listCat="すべて";listQ="";listSort="new";listShown=40;go("list");
+  listMember="すべて";listCat="すべて";listQ="";listSort="new";listShown=40;listView="set";listCardShown=6;go("list");
  });
  main.querySelectorAll("[data-memberpage]").forEach(b=>b.onclick=()=>{
   memberSel=b.dataset.memberpage;memberShown=24;go("member");
@@ -2357,14 +2388,24 @@ function bindMain(){
  const mso=$("memberSort");if(mso)mso.onchange=()=>{memberSort=mso.value;memberShown=24;render(true);};
  const mg=$("memberGroup");if(mg)mg.onchange=()=>{memberGroup=mg.checked;memberShown=24;render(true);};
  const mmo=$("memberMore");if(mmo)mmo.onclick=()=>{memberShown+=24;render(true);};
- main.querySelectorAll("[data-listmember]").forEach(b=>b.onclick=()=>{listMember=b.dataset.listmember;listShown=40;render(true);});
+ main.querySelectorAll("[data-listmember]").forEach(b=>b.onclick=()=>{listMember=b.dataset.listmember;listShown=40;listCardShown=6;render(true);});
  main.querySelectorAll("[data-set]").forEach(b=>b.onclick=()=>openSet(b.dataset.set));
  main.querySelectorAll("[data-cardopen]").forEach(b=>b.onclick=()=>openCardSheet(b.dataset.cardopen));
- main.querySelectorAll("#catChips button").forEach(b=>b.onclick=()=>{listCat=b.dataset.cat;listShown=40;render(true);});
+ main.querySelectorAll("#catChips button").forEach(b=>b.onclick=()=>{
+  listCat=b.dataset.cat;listShown=40;listCardShown=6;
+  listView=listCat==="すべて"?"set":"cards"; /* カテゴリを選んだら全カード一覧 */
+  render(true);
+ });
+ main.querySelectorAll("[data-listview]").forEach(b=>b.onclick=()=>{
+  listView=b.dataset.listview;listShown=40;listCardShown=6;render(true);
+ });
  const lq=$("listQ");
- if(lq)lq.oninput=()=>keepFocus("listQ",()=>{listQ=lq.value.trim();listShown=40;});
- const ls=$("listSort");if(ls)ls.onchange=()=>{listSort=ls.value;listShown=40;render(true);};
- const lm=$("listMore");if(lm)lm.onclick=()=>{listShown+=40;render(true);};
+ if(lq)lq.oninput=()=>keepFocus("listQ",()=>{listQ=lq.value.trim();listShown=40;listCardShown=6;});
+ const ls=$("listSort");if(ls)ls.onchange=()=>{listSort=ls.value;listShown=40;listCardShown=6;render(true);};
+ const lm=$("listMore");if(lm)lm.onclick=()=>{
+  if(listView==="cards")listCardShown+=6;else listShown+=40;
+  render(true);
+ };
  const cq=$("colQ");
  if(cq)cq.oninput=()=>keepFocus("colQ",()=>{colQ=cq.value.trim();colShown=60;});
  main.querySelectorAll("[data-colmember]").forEach(b=>b.onclick=()=>{colMember=b.dataset.colmember;colShown=60;render(true);});
