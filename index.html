@@ -438,7 +438,7 @@ footer{text-align:center;color:var(--sub);font-size:12.5px;font-weight:700;margi
 </div></nav>
 <div class="overlay" id="sheetOverlay"><div class="sheet" id="sheetBody" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast"></div>
-<script src="data.js?v=20261228-1400"></script>
+<script src="data.js?v=20261228-1405"></script>
 <script>
 "use strict";
 const MEMBERS=["大谷映美里","大場花菜","音嶋莉沙","齋藤樹愛羅","齊藤なぎさ","佐々木舞香","佐竹のん乃","髙松瞳","瀧脇笙古","野口衣織","諸橋沙夏","山本杏奈"];
@@ -447,7 +447,15 @@ const COLORS={"大谷映美里":"#f2a7bb","大場花菜":"#f5a623","音嶋莉沙
 const M10=["大谷映美里","大場花菜","音嶋莉沙","齋藤樹愛羅","佐々木舞香","髙松瞳","瀧脇笙古","野口衣織","諸橋沙夏","山本杏奈"];
 const M11=["大谷映美里","大場花菜","音嶋莉沙","齋藤樹愛羅","齊藤なぎさ","佐々木舞香","髙松瞳","瀧脇笙古","野口衣織","諸橋沙夏","山本杏奈"];
 const M12=["大谷映美里","大場花菜","音嶋莉沙","齋藤樹愛羅","齊藤なぎさ","佐々木舞香","佐竹のん乃","髙松瞳","瀧脇笙古","野口衣織","諸橋沙夏","山本杏奈"];
-const CATEGORIES=["生写真","ミニフォト","缶バッジ","CD封入","DVD・Blu-ray封入","カード・ステッカー","アクリル・キーホルダー","アパレル・バッグ","うちわ・ペンライト","紙もの・本","ラッフルくじ","その他"];
+/* カテゴリの並びは公式ショップ（store.plusmember.jp/equallove）の「アイテム別」と同じ順。
+   公式: 生写真セット／ミニフォトカード／フォトアルバム／Tシャツ／アパレル／タオル／
+   ペンライト／うちわ／アクリルスタンド／キーホルダー／缶バッジ／クリアファイル／バッグ／
+   生誕グッズ／メンバープロデュースグッズ／その他グッズ。
+   うちの複合カテゴリは公式で最初に出る位置に置き（アパレル・バッグ=Tシャツ、
+   うちわ・ペンライト=ペンライト、アクリル・キーホルダー=アクリルスタンド、
+   紙もの・本=クリアファイル）、公式にないカテゴリ（カード・ステッカー／CD封入／
+   DVD・Blu-ray封入／ラッフルくじ）はその後ろ、「その他」は公式どおり最後。 */
+const CATEGORIES=["生写真","ミニフォト","アパレル・バッグ","うちわ・ペンライト","アクリル・キーホルダー","缶バッジ","紙もの・本","カード・ステッカー","CD封入","DVD・Blu-ray封入","ラッフルくじ","その他"];
 const KEY="ikorabu-kanri-v1";
 let store={counts:{},custom:[],oshi:[]};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.counts)store=s;}catch(e){}
@@ -2601,9 +2609,41 @@ function bindSheet(){
 
 /* 既存記録の移行：譲りは所持の内数として扱う。
    以前「譲りだけ」入力していた分は、所持もその枚数あるものとして残す（消さない）。
-   メンバーが1人に決まったグッズは、旧「メンバーなし」記録をその人へ移す。 */
+   メンバーが1人に決まったグッズは、旧「メンバーなし」記録をその人へ移す。
+   4カットフォトは4コマで1枚（1人1種）なので、旧カット1〜4の記録は1枚分にまとめる。
+   同じ1枚を複数カットに入れていた場合に枚数が増えないよう、各項目は最大値を取る。
+   取引（譲るもの／求めるもの）の参照も新しいカードへ付け替える。 */
 function migrateRecords(){
  let changed=false;
+ const fourCutIds=new Set(SERIES.filter(s=>/4カットフォト/.test(s.t)).map(s=>s.id));
+ if(fourCutIds.size){
+  Object.keys(store.counts).forEach(k=>{
+   const p=k.split("|");
+   if(p.length!==3||!fourCutIds.has(p[0])||!/^[1-4]$/.test(p[2]))return;
+   const nk=p[0]+"|"+p[1]+"|",old=store.counts[k],cur=store.counts[nk]||{o:0,t:0,g:0,s:0};
+   store.counts[nk]={o:Math.max(cur.o||0,old.o||0),t:Math.max(cur.t||0,old.t||0),
+    g:Math.max(cur.g||0,old.g||0),s:Math.max(cur.s||0,old.s||0)};
+   delete store.counts[k];changed=true;
+  });
+  (store.trades||[]).forEach(d=>{
+   ["give","want"].forEach(kind=>{
+    if(!Array.isArray(d[kind]))return;
+    const seen=new Set(),out=[];
+    d[kind].forEach(it=>{
+     if(it&&it.card){
+      const p=String(it.card).split("|");
+      if(p.length===3&&fourCutIds.has(p[0])&&/^[1-4]$/.test(p[2])){
+       it={...it,card:p[0]+"|"+p[1]+"|"};changed=true;
+      }
+      if(seen.has(it.card))return;
+      seen.add(it.card);
+     }
+     out.push(it);
+    });
+    d[kind]=out;
+   });
+  });
+ }
  allSeries().forEach(s=>{
   const ms=membersOf(s);
   (s.cuts&&s.cuts.length?s.cuts:[""]).forEach(cut=>{
