@@ -149,6 +149,65 @@ select.sel{min-height:48px;border:2px solid var(--line);border-radius:999px;padd
 .bigbtn{flex:1;min-height:56px;border:none;border-radius:999px;background:var(--acc);color:#fff;font-size:16.5px;font-weight:900;box-shadow:0 6px 18px rgba(122,95,192,.35);padding:8px 10px}
 .bigbtn.light{background:var(--soft);color:var(--deep);box-shadow:none}
 .bigbtn:disabled{opacity:.45}
+/* deals (取引相手の管理) */
+.dealchips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none}
+.dealchips::-webkit-scrollbar{display:none}
+.dealchips button{flex:none;border:2px solid #f3c3d8;background:#fff;border-radius:999px;padding:8px 16px;font-weight:800;font-size:14.5px;color:var(--sub);min-height:42px}
+.dealchips button.on{background:var(--pink);border-color:var(--pink);color:#fff}
+.dealrow{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:#fff;border:2px solid #f6d3e2;border-radius:20px;padding:12px 13px;margin-bottom:10px;box-shadow:0 3px 10px rgba(232,139,176,.10)}
+.dealrow:active{transform:scale(.99)}
+.dealava{width:52px;height:52px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:20px;background:linear-gradient(135deg,#a8c8ec,#c9b8e8)}
+.dealrow .info{flex:1;min-width:0}
+.dealrow .acct{font-weight:900;font-size:16.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dealrow .when{font-size:13.5px;color:var(--sub);font-weight:700;margin-top:3px;line-height:1.5}
+.dealthumbs{display:flex;gap:5px;flex:none}
+.dealthumbs .thumb{width:40px;height:52px;border-radius:9px}
+.statuspill{display:inline-block;font-size:11.5px;font-weight:900;border-radius:999px;padding:3px 11px;color:#fff;flex:none}
+.statuspill.st-plan{background:var(--pink)}
+.statuspill.st-doing{background:#6aa9dd}
+.statuspill.st-talk{background:#e8a13a}
+.statuspill.st-done{background:#b3a8c9}
+.fab{position:sticky;bottom:96px;float:right;z-index:30;border:none;border-radius:999px;background:var(--pink);color:#fff;font-size:17px;font-weight:900;padding:16px 26px;box-shadow:0 8px 22px rgba(232,139,176,.5);margin:6px 0 18px}
+.dealhead{display:flex;align-items:center;gap:13px;background:#fff;border:2px solid #f6d3e2;border-radius:22px;padding:15px 16px;margin:14px 0}
+.dealhead .dealava{width:60px;height:60px;font-size:24px}
+.dealhead .acct{font-weight:900;font-size:20px;word-break:break-all}
+.dealhead a{color:var(--deep);text-decoration:none}
+.inforow{display:flex;gap:12px;align-items:flex-start;background:#fff;border:2px solid var(--line);border-radius:18px;padding:13px 15px;margin-bottom:9px}
+.inforow .ic{width:42px;height:42px;border-radius:50%;background:#fdeef4;color:#c2507f;display:flex;align-items:center;justify-content:center;font-size:20px;flex:none}
+.inforow small{display:block;font-size:12.5px;color:var(--sub);font-weight:800}
+.inforow b{font-size:16.5px;line-height:1.45}
+.dealcols{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.dealcol{border-radius:20px;padding:12px 10px;border:2px solid}
+.dealcol.give{background:#eef4fd;border-color:#bcd4f2}
+.dealcol.want{background:#fdeef4;border-color:#f3c3d8}
+.dealcol h4{margin:0 0 10px;text-align:center;font-size:15px;font-family:"Zen Maru Gothic",sans-serif}
+.dealcol.give h4{color:#3d6ca8}.dealcol.want h4{color:#c2507f}
+.dealitem{background:#fff;border-radius:14px;padding:8px;margin-bottom:8px;text-align:center}
+.dealitem .thumb{width:64px;height:82px;margin:0 auto 6px;border-radius:10px}
+.dealitem .t{font-size:12.5px;font-weight:800;line-height:1.4}
+.dealitem .who{font-size:12.5px;color:var(--sub);font-weight:800;margin-top:2px}
+.dealitem .free{font-size:14px;font-weight:800;padding:14px 4px;line-height:1.5}
+.dealempty{color:var(--sub);font-weight:700;font-size:13.5px;text-align:center;padding:16px 4px}
+.pickbox{border:2px solid var(--line);border-radius:16px;background:#fff;padding:10px;margin-top:5px}
+.pickbox .searchbox{width:100%;min-height:46px}
+.picklist{max-height:230px;overflow-y:auto;margin-top:8px}
+.pickrow{display:flex;align-items:center;gap:10px;padding:7px 6px;border-bottom:1.5px solid var(--soft);cursor:pointer}
+.pickrow:last-child{border-bottom:none}
+.pickrow input{width:24px;height:24px;accent-color:var(--pink);flex:none;margin:0}
+.pickrow .thumb{width:38px;height:50px;border-radius:8px}
+.pickrow .info{flex:1;min-width:0}
+.pickrow .t{font-weight:800;font-size:13.5px;line-height:1.35}
+.pickrow .who{font-size:12.5px;color:var(--sub);font-weight:700}
+.pickchips{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.pickchip{display:inline-flex;align-items:center;gap:6px;background:#fdeef4;border:2px solid #f3c3d8;color:#a03d68;border-radius:999px;padding:5px 6px 5px 13px;font-weight:800;font-size:13px}
+.pickchip button{border:none;background:#fff;border-radius:50%;width:26px;height:26px;font-weight:900;color:#c2507f;flex:none}
+.freerow{display:flex;gap:8px;margin-top:9px}
+.freerow input{flex:1;min-width:0}
+.freerow button{flex:none;border:2px solid #f3c3d8;background:#fdeef4;color:#c2507f;border-radius:14px;font-weight:900;padding:0 18px;min-height:48px}
+form.addform textarea{width:100%;margin-top:5px;border:2px solid var(--line);border-radius:14px;padding:10px 14px;background:#fff;font-family:inherit;font-size:16px;color:var(--ink);min-height:84px}
+form.addform .dtrow{display:grid;grid-template-columns:1.25fr 1fr;gap:10px}
+.bigbtn.pink{background:var(--pink);box-shadow:0 6px 18px rgba(232,139,176,.45)}
+.bigbtn.danger{background:#fff;border:2px solid #f0b9cd;color:#c2507f;box-shadow:none}
 /* image maker */
 .imgpick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 6px}
 .imgpick>div{min-height:78px;border:3px solid var(--line);background:#fff;border-radius:20px;font-weight:900;font-size:19px;color:var(--sub);padding:10px 6px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}
@@ -280,6 +339,7 @@ let store={counts:{},custom:[],oshi:[]};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.counts)store=s;}catch(e){}
 if(!store.custom)store.custom=[];
 if(!store.oshi)store.oshi=[];
+if(!Array.isArray(store.trades))store.trades=[];
 function save(){try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){}}
 
 
@@ -694,7 +754,8 @@ let view="home"; /* home|collection|list|detail|trade|image|stats|mypage */
 let detailId=null, detailBack="list", detailMode="all", detailMember=null, detailFilter="all";
 let listCat="すべて", listQ="", listSort="new", listShown=40;
 let colQ="", colMember="すべて", colShown=60, colSort="new";
-let tradeTab="give", tradeMember="すべて", tradeSort="new", tradeSel=new Set(), tradeShown=60;
+let tradeTab="deals", listTab="give", tradeMember="すべて", tradeSort="new", tradeSel=new Set(), tradeShown=60;
+let dealId=null, dealQ="", dealFilter="すべて";
 let statsTab="all";
 let memberSel=null, memberCat="すべて", memberQ="", memberFilter="all", memberSort="new", memberShown=24, memberGroup=false;
 let listMember="すべて", imgMember="すべて";
@@ -758,7 +819,7 @@ function renderHome(){
  const hero=SERIES.find(s=>s.id==="s173")||SERIES.find(s=>s.img);
  const menus=[
   ["collection","▦","コレクション","所持一覧"],
-  ["trade","♡","トレード管理","譲・求・交換"],
+  ["trade","♡","トレード管理","取引の相手・日時"],
   ["image","▧","画像生成","トレード画像"],
   ["list","☰","セット一覧","過去〜最新"],
   ["stats","▥","統計・レポート","収集率・コンプ"],
@@ -1031,10 +1092,10 @@ function tradeRows(){
  allSeries().forEach(s=>cardsOf(s).forEach(c=>{
   const r=rec(c.id),want=wantOf(r);
   if(tradeMember!=="すべて"&&c.member!==tradeMember)return;
-  if(tradeTab==="give"&&r.o>0)rows.push({c:c,r:r,n:r.o}); /* 譲り＝持ってるもの */
-  else if(tradeTab==="want"&&want>0)rows.push({c:c,r:r,n:want});
-  else if(tradeTab==="signed"&&r.s>0)rows.push({c:c,r:r,n:r.s});
-  else if(tradeTab==="plan"&&r.o>0&&want>0)rows.push({c:c,r:r,n:r.o});
+  if(listTab==="give"&&r.o>0)rows.push({c:c,r:r,n:r.o}); /* 譲り＝持ってるもの */
+  else if(listTab==="want"&&want>0)rows.push({c:c,r:r,n:want});
+  else if(listTab==="signed"&&r.s>0)rows.push({c:c,r:r,n:r.s});
+  else if(listTab==="plan"&&r.o>0&&want>0)rows.push({c:c,r:r,n:r.o});
  }));
  if(tradeSort==="member")rows.sort((a,b)=>(MEMBERS.indexOf(a.c.member)-MEMBERS.indexOf(b.c.member))||bySale(a.c.series,b.c.series));
  else if(tradeSort==="count")rows.sort((a,b)=>b.n-a.n||bySale(a.c.series,b.c.series));
@@ -1064,15 +1125,15 @@ function tradeRowHtml(card,kind,r,checkable){
   +ctrHtml(card,field,val)
   +'</div>';
 }
-function renderTrade(){
+function renderTradeList(){
  const rows=tradeRows();
  const counts={give:0,want:0,signed:0,plan:0};
  allSeries().forEach(s=>cardsOf(s).forEach(c=>{const r=rec(c.id);
   if(r.o>0)counts.give++;if(wantOf(r)>0)counts.want++;if(r.s>0)counts.signed++;
   if(r.o>0&&wantOf(r)>0)counts.plan++;}));
- let h='<div class="seg" id="tradeTabs">'
+ let h='<div class="seg" id="listTabs">'
   +[["give","譲"],["want","求"],["signed","直筆"],["plan","交換予定"]].map(t=>
-   '<button type="button" data-ttab="'+t[0]+'" class="'+(tradeTab===t[0]?"on":"")+'">'+t[1]
+   '<button type="button" data-ttab="'+t[0]+'" class="'+(listTab===t[0]?"on":"")+'">'+t[1]
    +'<small class="num">'+counts[t[0]]+'種</small></button>').join("")
   +'</div><div style="margin-top:12px">'+memChipsHtml(tradeMember,"trademember")+'</div>'
   +'<div class="selrow"><select class="sel" id="tradeSort" aria-label="並び順">'
@@ -1080,22 +1141,246 @@ function renderTrade(){
    '<option value="'+o[0]+'"'+(tradeSort===o[0]?" selected":"")+'>'+o[1]+'</option>').join("")
   +'</select></div>'
   +(tradeMember!=="すべて"?'<button type="button" class="morebtn" data-memberpage="'+esc(tradeMember)+'">'+esc(tradeMember)+'のグッズ全部を見る</button>':"");
- if(tradeTab==="plan")
+ if(listTab==="plan")
   h+='<p style="color:var(--sub);font-weight:700;font-size:14px;margin:0 2px 12px">譲れるものと、求めているものが両方あるカードです。</p>';
  if(!rows.length)
   h+=emptyHtml("まだ何もありません",
-   tradeTab==="give"?"「持ってる」の＋を押すと、ここに出ます。":
-   tradeTab==="want"?"「求めてる」の＋を押すと、ここに出ます。":
-   tradeTab==="signed"?"カードの画像を押して直筆を記録すると、ここに出ます。":
+   listTab==="give"?"「持ってる」の＋を押すと、ここに出ます。":
+   listTab==="want"?"「求めてる」の＋を押すと、ここに出ます。":
+   listTab==="signed"?"カードの画像を押して直筆を記録すると、ここに出ます。":
    "持ってるものと、求めてるものが両方あると、ここに出ます。");
  else{
-  h+=rows.slice(0,tradeShown).map(x=>tradeRowHtml(x.c,tradeTab,x.r,true)).join("");
+  h+=rows.slice(0,tradeShown).map(x=>tradeRowHtml(x.c,listTab,x.r,true)).join("");
   if(rows.length>tradeShown)h+='<button type="button" class="morebtn" id="tradeMore">もっと見る（あと'+(rows.length-tradeShown)+'種）</button>';
  }
  h+='<div class="tradefoot"><button type="button" class="bigbtn" id="selToImage">選択したものを画像に</button>'
   +'<button type="button" class="bigbtn light" id="addOpen3">＋新しく追加</button></div>'
   +scopeHtml();
  return h;
+}
+
+/* ===== 取引（直接取引の相手管理） ===== */
+const DEAL_STATUS=["予定","進行中","やりとり中","完了"];
+const DEAL_METHODS=["会場トレ","郵送","その他"];
+function dealStatusCls(s){return s==="完了"?"st-done":s==="進行中"?"st-doing":s==="やりとり中"?"st-talk":"st-plan";}
+function dealAcct(a){a=String(a||"").trim();if(a&&a[0]!=="@")a="@"+a;return a;}
+function dealWhen(d,short){
+ if(!d.date)return d.method==="郵送"?"郵送":"日時・場所調整中";
+ const p=d.date.split("-").map(Number);
+ const wd="日月火水木金土"[new Date(p[0],p[1]-1,p[2]).getDay()];
+ const base=short?(p[1]+"/"+p[2]+"（"+wd+"）"):(p[0]+"/"+p[1]+"/"+p[2]+"（"+wd+"）");
+ return base+(d.time?" "+d.time+"〜":"");
+}
+function dealItemLabel(it){
+ if(it.text)return it.text;
+ const c=cardById(it.card);
+ if(!c)return it.card;
+ return c.series.t+" "+(c.member||"")+(c.cut?" "+cutLabel(c.cut):"");
+}
+function dealItemThumb(it){
+ const c=it.card?cardById(it.card):null;
+ if(!c)return '<span class="thumb" style="display:block"><span class="noimg2">♡</span></span>';
+ return '<span class="thumb" style="display:block">'+phHtml(c).replace('class="ph','class="ph thumbph')+'</span>';
+}
+function sortedDeals(){
+ return (store.trades||[]).slice().sort((a,b)=>{
+  const da=a.status==="完了"?1:0,db=b.status==="完了"?1:0;
+  if(da!==db)return da-db;
+  const ka=(a.date||"9999-99-99")+" "+(a.time||"99:99");
+  const kb=(b.date||"9999-99-99")+" "+(b.time||"99:99");
+  return da?kb.localeCompare(ka):ka.localeCompare(kb);
+ });
+}
+function renderDeals(){
+ const all=sortedDeals();
+ const counts={"すべて":all.length};
+ DEAL_STATUS.forEach(s=>counts[s]=all.filter(d=>d.status===s).length);
+ const q=normQ(dealQ);
+ const rows=all.filter(d=>{
+  if(dealFilter!=="すべて"&&d.status!==dealFilter)return false;
+  if(!q)return true;
+  const hay=normQ(d.account+" "+(d.place||"")+" "+(d.method||"")+" "
+   +(d.give||[]).concat(d.want||[]).map(dealItemLabel).join(" "));
+  return hay.includes(q);
+ });
+ let h='<div class="searchrow"><input class="searchbox" id="dealQ" type="search" placeholder="Xのアカウント名・セット名で検索" value="'+esc(dealQ)+'"></div>'
+  +'<div class="dealchips">'+["すべて"].concat(DEAL_STATUS).map(s=>
+   '<button type="button" data-dealfilter="'+s+'" class="'+(dealFilter===s?"on":"")+'">'+s+'（'+counts[s]+'）</button>').join("")
+  +'</div>';
+ if(!rows.length)
+  h+=emptyHtml(all.length?"見つかりませんでした":"まだ取引がありません",
+   all.length?"検索や絞り込みを変えてみてね。":"「＋新規取引」から、取引する相手と日時・場所を入れてね。");
+ else h+=rows.map(d=>{
+  const items=(d.give||[]).concat(d.want||[]);
+  const sub=d.method==="郵送"&&!d.date?"郵送":dealWhen(d,true);
+  const placeLine=d.place||(d.method==="郵送"?"":(items.length?dealItemLabel(items[0])+(items.length>1?" ほか":""):""));
+  return '<button type="button" class="dealrow" data-dealopen="'+esc(d.id)+'">'
+   +'<span class="dealava">'+esc((d.account||"@").replace("@","")[0]||"♡")+'</span>'
+   +'<span class="info"><span class="acct">'+esc(dealAcct(d.account))+' さん'
+   +'<span class="statuspill '+dealStatusCls(d.status)+'">'+esc(d.status)+'</span></span>'
+   +'<span class="when" style="display:block">📅 '+esc(sub)
+   +(placeLine?'<br>📍 '+esc(placeLine):"")+'</span></span>'
+   +(items.length?'<span class="dealthumbs">'+items.slice(0,3).map(dealItemThumb).join("")+'</span>':"")
+   +'<span class="chev">›</span></button>';
+ }).join("");
+ h+='<button type="button" class="fab" id="newDeal">＋ 新規取引</button>'
+  +'<div style="clear:both"></div>'+scopeHtml();
+ return h;
+}
+function renderTrade(){
+ let h='<div class="seg" style="margin-top:14px">'
+  +[["deals","取引一覧"],["list","譲・求一覧"]].map(t=>
+   '<button type="button" data-tradeview="'+t[0]+'" class="'+(tradeTab===t[0]?"on":"")+'">'+t[1]+'</button>').join("")
+  +'</div><div style="margin-top:12px"></div>';
+ return h+(tradeTab==="deals"?renderDeals():renderTradeList());
+}
+function dealItemHtml(it){
+ if(it.text)return '<div class="dealitem"><div class="free">♡ '+esc(it.text)+'</div></div>';
+ const c=cardById(it.card);
+ if(!c)return '<div class="dealitem"><div class="free">'+esc(it.card)+'</div></div>';
+ return '<div class="dealitem">'+dealItemThumb(it)
+  +'<div class="t">'+esc(c.series.t)+'</div>'
+  +'<div class="who">'+esc(c.member||"メンバー確認中")+(c.cut?" "+esc(cutLabel(c.cut)):"")+'</div></div>';
+}
+function renderDeal(){
+ const d=(store.trades||[]).find(x=>x.id===dealId);
+ if(!d)return emptyHtml("取引が見つかりません","一覧に戻ってね。")
+  +'<button type="button" class="morebtn" data-dealback="1">取引一覧へ戻る</button>';
+ const acct=dealAcct(d.account);
+ const xurl="https://x.com/"+encodeURIComponent(acct.replace("@",""));
+ let h='<div class="dealhead"><span class="dealava">'+esc(acct.replace("@","")[0]||"♡")+'</span>'
+  +'<span style="flex:1;min-width:0"><span class="acct"><a href="'+xurl+'" target="_blank" rel="noopener">'+esc(acct)+' さん ↗</a></span></span>'
+  +'<span class="statuspill '+dealStatusCls(d.status)+'">'+esc(d.status)+'</span></div>'
+  +'<div class="inforow"><span class="ic">📅</span><span><small>取引日時</small><b>'+esc(dealWhen(d,false))+'</b></span></div>'
+  +'<div class="inforow"><span class="ic">📍</span><span><small>取引場所</small><b>'+esc(d.place||"（まだ決まっていません）")+'</b></span></div>'
+  +'<div class="inforow"><span class="ic">⇄</span><span><small>取引方法</small><b>'+esc(d.method||"会場トレ")+'</b></span></div>'
+  +'<p class="seclabel">♡ トレード内容</p>'
+  +'<div class="dealcols">'
+  +'<div class="dealcol give"><h4>譲るもの（自分）</h4>'
+  +((d.give||[]).length?d.give.map(dealItemHtml).join(""):'<div class="dealempty">まだ選んでいません</div>')+'</div>'
+  +'<div class="dealcol want"><h4>求めるもの（相手）</h4>'
+  +((d.want||[]).length?d.want.map(dealItemHtml).join(""):'<div class="dealempty">まだ選んでいません</div>')+'</div>'
+  +'</div>';
+ if(d.memo)h+='<div class="inforow"><span class="ic">✎</span><span><small>メモ</small><b style="white-space:pre-wrap">'+esc(d.memo)+'</b></span></div>';
+ h+='<div class="tradefoot">'
+  +(d.status!=="完了"
+   ?'<button type="button" class="bigbtn pink" id="dealDone">✓ 完了にする</button>'
+   :'<button type="button" class="bigbtn light" id="dealReopen">予定に戻す</button>')
+  +'<button type="button" class="bigbtn light" id="dealEdit">編集</button></div>'
+  +'<div class="tradefoot"><button type="button" class="bigbtn danger" id="dealDelete">削除</button></div>'
+  +scopeHtml();
+ return h;
+}
+/* 取引フォーム（追加・編集） */
+let dealDraft=null;
+function pickCandidates(kind){
+ const out=[];
+ allSeries().forEach(s=>cardsOf(s).forEach(c=>{
+  const r=rec(c.id);
+  if(kind==="give"&&r.o>0)out.push({c:c,n:r.o});
+  else if(kind==="want"&&wantOf(r)>0)out.push({c:c,n:wantOf(r)});
+ }));
+ out.sort((a,b)=>bySale(a.c.series,b.c.series)
+  ||(MEMBERS.indexOf(a.c.member)-MEMBERS.indexOf(b.c.member)));
+ return out;
+}
+function pickListHtml(kind){
+ const q=normQ(kind==="give"?dealDraft._gq:dealDraft._wq);
+ const sel=dealDraft[kind];
+ const rows=pickCandidates(kind).filter(x=>!q||normQ(dealItemLabel({card:x.c.id})).includes(q));
+ if(!rows.length)
+  return '<div class="dealempty">'+(kind==="give"
+   ?"持ってるものがまだありません。下の自由入力でも足せます。"
+   :"求めてるものがまだありません。下の自由入力でも足せます。")+'</div>';
+ return rows.slice(0,50).map(x=>{
+  const checked=sel.some(it=>it.card===x.c.id);
+  return '<label class="pickrow"><input type="checkbox" data-pick="'+kind+'" value="'+esc(x.c.id)+'"'
+   +(checked?" checked":"")+'>'+dealItemThumb({card:x.c.id})
+   +'<span class="info"><span class="t" style="display:block">'+esc(x.c.series.t)+'</span>'
+   +'<span class="who">'+esc(x.c.member||"メンバー確認中")+(x.c.cut?" "+esc(cutLabel(x.c.cut)):"")
+   +(kind==="give"?" ・持ってる"+x.n+"枚":" ・あと"+x.n+"枚")+'</span></span></label>';
+ }).join("")+(rows.length>50?'<div class="dealempty">ほか'+(rows.length-50)+'種。検索で絞ってね。</div>':"");
+}
+function pickChipsHtml(kind){
+ const sel=dealDraft[kind];
+ if(!sel.length)return "";
+ return '<div class="pickchips">'+sel.map((it,i)=>
+  '<span class="pickchip">'+esc(dealItemLabel(it))
+  +'<button type="button" data-unpick="'+kind+'" data-i="'+i+'" aria-label="外す">✕</button></span>').join("")+'</div>';
+}
+function pickBoxHtml(kind,title){
+ return '<div><span style="font-weight:800;font-size:15px">'+title+'</span>'
+  +'<div class="pickbox"><input class="searchbox" id="'+kind+'Search" type="search" placeholder="セット名・メンバー名で検索" value="'
+  +esc(kind==="give"?dealDraft._gq||"":dealDraft._wq||"")+'">'
+  +'<div class="picklist" id="'+kind+'PickList">'+pickListHtml(kind)+'</div>'
+  +'<div id="'+kind+'Chips">'+pickChipsHtml(kind)+'</div>'
+  +'<div class="freerow"><input id="'+kind+'Free" placeholder="一覧にないものはここに書いて追加">'
+  +'<button type="button" id="'+kind+'FreeAdd">追加</button></div>'
+  +'</div></div>';
+}
+function openDealForm(id){
+ const src=id?(store.trades||[]).find(x=>x.id===id):null;
+ dealDraft=src?JSON.parse(JSON.stringify(src))
+  :{id:"deal-"+Date.now(),account:"",date:"",time:"",place:"",method:"会場トレ",
+    status:"予定",give:[],want:[],memo:""};
+ dealDraft.give=dealDraft.give||[];dealDraft.want=dealDraft.want||[];
+ dealDraft._gq="";dealDraft._wq="";
+ const d=dealDraft;
+ openSheet(sheetHead(src?"取引を編集":"新規取引","取引する相手と、いつ・どこで・何をトレするか入れてね。")
+  +'<form class="addform" id="dealForm">'
+  +'<label>Xのアカウント名<input id="dAccount" required placeholder="@maika_15" value="'+esc(d.account||"")+'"></label>'
+  +'<div class="dtrow"><label>日付<input id="dDate" type="date" value="'+esc(d.date||"")+'"></label>'
+  +'<label>時刻<input id="dTime" type="time" value="'+esc(d.time||"")+'"></label></div>'
+  +'<label>場所<input id="dPlace" placeholder="例：東京ドーム 事前物販" value="'+esc(d.place||"")+'"></label>'
+  +'<div class="dtrow"><label>取引方法<select id="dMethod">'
+  +DEAL_METHODS.map(m=>'<option'+(d.method===m?" selected":"")+'>'+m+'</option>').join("")+'</select></label>'
+  +'<label>ステータス<select id="dStatus">'
+  +DEAL_STATUS.map(s=>'<option'+(d.status===s?" selected":"")+'>'+s+'</option>').join("")+'</select></label></div>'
+  +pickBoxHtml("give","譲るもの（持ってるものから選ぶ）")
+  +pickBoxHtml("want","求めるもの（求めてるものから選ぶ）")
+  +'<label>メモ<textarea id="dMemo" placeholder="例：物販待機列付近で合流。当日連絡はXのDMで">'+esc(d.memo||"")+'</textarea></label>'
+  +'<button class="bigbtn pink" type="submit" style="width:100%">保存する</button></form>');
+ const body=$("sheetBody");
+ const refreshPick=kind=>{
+  $(kind+"PickList").innerHTML=pickListHtml(kind);
+  $(kind+"Chips").innerHTML=pickChipsHtml(kind);
+  bindPick(kind);
+ };
+ const bindPick=kind=>{
+  body.querySelectorAll('input[data-pick="'+kind+'"]').forEach(cb=>cb.onchange=()=>{
+   if(cb.checked)dealDraft[kind].push({card:cb.value});
+   else dealDraft[kind]=dealDraft[kind].filter(it=>it.card!==cb.value);
+   $(kind+"Chips").innerHTML=pickChipsHtml(kind);bindPick(kind);
+  });
+  body.querySelectorAll('button[data-unpick="'+kind+'"]').forEach(b=>b.onclick=()=>{
+   dealDraft[kind].splice(+b.dataset.i,1);refreshPick(kind);
+  });
+ };
+ ["give","want"].forEach(kind=>{
+  bindPick(kind);
+  $(kind+"Search").oninput=e=>{
+   if(kind==="give")dealDraft._gq=e.target.value;else dealDraft._wq=e.target.value;
+   $(kind+"PickList").innerHTML=pickListHtml(kind);bindPick(kind);
+  };
+  $(kind+"FreeAdd").onclick=()=>{
+   const v=$(kind+"Free").value.trim();if(!v)return;
+   dealDraft[kind].push({text:v});$(kind+"Free").value="";refreshPick(kind);
+  };
+ });
+ $("dealForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const acct=dealAcct($("dAccount").value);
+  if(!acct||acct==="@"){toast("Xのアカウント名を入れてね");return;}
+  const out={id:dealDraft.id,account:acct,date:$("dDate").value,time:$("dTime").value,
+   place:$("dPlace").value.trim(),method:$("dMethod").value,status:$("dStatus").value,
+   give:dealDraft.give,want:dealDraft.want,memo:$("dMemo").value.trim(),
+   updated:Date.now()};
+  store.trades=store.trades||[];
+  const i=store.trades.findIndex(x=>x.id===out.id);
+  if(i>=0)store.trades[i]=out;else store.trades.push(out);
+  save();dealDraft=null;dealId=out.id;view="deal";
+  closeSheet();window.scrollTo(0,0);toast("取引を保存しました");
+ });
 }
 
 /* ===== 画像生成 ===== */
@@ -1599,7 +1884,7 @@ function openHelp(){
   +'<p><b style="color:var(--ink)">求めてる</b>：「求めてる」の＋を押すと「あと何枚ほしいか」が自動で出ます。</p>'
   +'<p><b style="color:var(--ink)">メンバー一覧</b>：ホームでメンバーを選ぶと、その人のグッズ全部が見られて、その場で記録できます。</p>'
   +'<p><b style="color:var(--ink)">譲り</b>：持ってるものが、そのまま譲りになります。別に入力しなくて大丈夫です。</p>'
-  +'<p><b style="color:var(--ink)">トレード</b>：譲・求・直筆が一覧で見られます。選んで画像にもできます。</p>'
+  +'<p><b style="color:var(--ink)">トレード管理</b>：「＋新規取引」から、取引する相手のXアカウント名・日時・場所・トレするものを入れて管理できます。譲・求の一覧もタブで見られます。</p>'
   +'<p><b style="color:var(--ink)">画像生成</b>：左に譲（持ってるもの）・右に求（求めてるもの）が並んだ画像がすぐできます。保存・シェアもできます。</p>'
   +'<p>記録はこの端末の中だけに保存されます。名前やアカウントはいりません。</p></div>');
 }
@@ -1637,7 +1922,7 @@ function migrateRecords(){
  if(changed)save();
 }
 /* ===== 描画・遷移 ===== */
-const TITLES={home:"",collection:"コレクション",list:"セット一覧",detail:"",member:"メンバー別グッズ",trade:"トレード管理",image:"画像生成",stats:"収集状況・統計",mypage:"マイページ"};
+const TITLES={home:"",collection:"コレクション",list:"セット一覧",detail:"",member:"メンバー別グッズ",trade:"トレード管理",deal:"取引詳細",image:"画像生成",stats:"収集状況・統計",mypage:"マイページ"};
 function render(keepScroll){
  const y=window.scrollY,main=$("main");
  if(view==="home")main.innerHTML=renderHome();
@@ -1646,6 +1931,7 @@ function render(keepScroll){
  else if(view==="detail")main.innerHTML=renderDetail();
  else if(view==="member")main.innerHTML=renderMember();
  else if(view==="trade")main.innerHTML=renderTrade();
+ else if(view==="deal")main.innerHTML=renderDeal();
  else if(view==="image")main.innerHTML=renderImage();
  else if(view==="stats")main.innerHTML=renderStats();
  else main.innerHTML=renderMypage();
@@ -1655,11 +1941,12 @@ function render(keepScroll){
  document.querySelectorAll("#tabs button").forEach(b=>{
   const v=b.dataset.view;
   b.classList.toggle("on",v===view||(v==="list"&&view==="detail"&&detailBack==="list")
+   ||(v==="trade"&&view==="deal")
    ||(v==="home"&&(view==="collection"||view==="stats"||view==="member")));
  });
- const t=grandTotals();
  const bd=$("tradeBadge");
- if(t.giveTypes+t.wantTypes>0){bd.style.display="";bd.textContent=t.giveTypes+t.wantTypes;}
+ const activeDeals=(store.trades||[]).filter(d=>d.status!=="完了").length;
+ if(activeDeals>0){bd.style.display="";bd.textContent=activeDeals;}
  else bd.style.display="none";
  bindMain();watchCrops();
  if(view==="image")setTimeout(()=>{if(view==="image")makeImage(false);},0);
@@ -1717,7 +2004,26 @@ function bindMain(){
  main.querySelectorAll("[data-dmode]").forEach(b=>b.onclick=()=>{detailMode=b.dataset.dmode;render(true);});
  main.querySelectorAll("[data-dmember]").forEach(b=>b.onclick=()=>{detailMember=b.dataset.dmember;render(true);});
  main.querySelectorAll("[data-dfilter]").forEach(b=>b.onclick=()=>{detailFilter=b.dataset.dfilter;render(true);});
- main.querySelectorAll("[data-ttab]").forEach(b=>b.onclick=()=>{tradeTab=b.dataset.ttab;tradeShown=60;render(true);});
+ main.querySelectorAll("[data-tradeview]").forEach(b=>b.onclick=()=>{tradeTab=b.dataset.tradeview;render(true);});
+ main.querySelectorAll("[data-dealfilter]").forEach(b=>b.onclick=()=>{dealFilter=b.dataset.dealfilter;render(true);});
+ main.querySelectorAll("[data-dealopen]").forEach(b=>b.onclick=()=>{dealId=b.dataset.dealopen;go("deal");});
+ const dq=$("dealQ");
+ if(dq)dq.oninput=()=>keepFocus("dealQ",()=>{dealQ=dq.value.trim();});
+ const nd=$("newDeal");if(nd)nd.onclick=()=>openDealForm(null);
+ const de=$("dealEdit");if(de)de.onclick=()=>openDealForm(dealId);
+ const dd=$("dealDone"),dr=$("dealReopen");
+ const setDealStatus=st=>{const d=(store.trades||[]).find(x=>x.id===dealId);
+  if(d){d.status=st;d.updated=Date.now();save();render(true);
+   toast(st==="完了"?"完了にしました":"予定に戻しました");}};
+ if(dd)dd.onclick=()=>setDealStatus("完了");
+ if(dr)dr.onclick=()=>setDealStatus("予定");
+ const ddel=$("dealDelete");
+ if(ddel)ddel.onclick=()=>{
+  if(!confirm("この取引を削除しますか？"))return;
+  store.trades=(store.trades||[]).filter(x=>x.id!==dealId);
+  save();dealId=null;go("trade");toast("削除しました");};
+ main.querySelectorAll("[data-dealback]").forEach(b=>b.onclick=()=>go("trade"));
+ main.querySelectorAll("[data-ttab]").forEach(b=>b.onclick=()=>{listTab=b.dataset.ttab;tradeShown=60;render(true);});
  main.querySelectorAll("[data-trademember]").forEach(b=>b.onclick=()=>{tradeMember=b.dataset.trademember;tradeShown=60;render(true);});
  const ts=$("tradeSort");if(ts)ts.onchange=()=>{tradeSort=ts.value;render(true);};
  const tmo=$("tradeMore");if(tmo)tmo.onclick=()=>{tradeShown+=60;render(true);};
@@ -1767,7 +2073,8 @@ function bindMain(){
      const data=JSON.parse(text);
      if(!data||typeof data.counts!=="object")throw new Error("bad");
      store={counts:data.counts||{},custom:Array.isArray(data.custom)?data.custom:[],
-      oshi:Array.isArray(data.oshi)?data.oshi:[],settings:data.settings||{}};
+      oshi:Array.isArray(data.oshi)?data.oshi:[],settings:data.settings||{},
+      trades:Array.isArray(data.trades)?data.trades:[]};
      cardsCache.clear();save();migrateRecords();toast("バックアップから戻しました");
     }
    }catch(e){toast("ファイルを読み込めませんでした");}
@@ -1796,6 +2103,7 @@ $("tabs").addEventListener("click",e=>{
 });
 $("backBtn").onclick=()=>{
  if(view==="detail")go(detailBack==="detail"?"list":detailBack);
+ else if(view==="deal")go("trade");
  else if(view==="member")go("home");
  else go("home");
 };
