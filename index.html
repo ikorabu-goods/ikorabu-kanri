@@ -438,7 +438,7 @@ footer{text-align:center;color:var(--sub);font-size:12.5px;font-weight:700;margi
 </div></nav>
 <div class="overlay" id="sheetOverlay"><div class="sheet" id="sheetBody" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast"></div>
-<script src="data.js?v=20261228-1529"></script>
+<script src="data.js?v=20261228-1545"></script>
 <script>
 "use strict";
 const MEMBERS=["大谷映美里","大場花菜","音嶋莉沙","齋藤樹愛羅","齊藤なぎさ","佐々木舞香","佐竹のん乃","髙松瞳","瀧脇笙古","野口衣織","諸橋沙夏","山本杏奈"];
@@ -494,7 +494,7 @@ function imgOf(card){
  const s=card.series;
  /* メンバー別画像がある場合は封入でも表示する（送ってもらった封入写真など）。
     封入の「画像なし」は、メンバー別画像が無いときに全体画像で代用しないためのもの。 */
- if(card.member&&s.mimg&&s.mimg[card.member])return s.mimg[card.member];
+ if(card.member&&s.mimg&&(s.mimg[card.member+"|"+card.cut]||s.mimg[card.member]))return s.mimg[card.member+"|"+card.cut]||s.mimg[card.member];
  /* 公式ショップ商品ページのメンバー別画像（500×500にその人分だけ）。
     全員集合画像から切り抜くより約3倍の解像度で表示できる。 */
  if(card.member&&s.mimgs){
@@ -507,7 +507,7 @@ function imgOf(card){
 function isMemberImg(card){
  const s=card.series;
  if(!card.member)return false;
- if(s.mimg&&s.mimg[card.member])return true;
+ if(s.mimg&&(s.mimg[card.member+"|"+card.cut]||s.mimg[card.member]))return true;
  return !!(s.mimgs&&s.mimgs[membersOf(s).indexOf(card.member)]);
 }
 function saleOrd(s){
@@ -2621,6 +2621,28 @@ function bindSheet(){
    取引（譲るもの／求めるもの）の参照も新しいカードへ付け替える。 */
 function migrateRecords(){
  let changed=false;
+ /* KYUN Type A封入は2種類（ライブフォト／フェアリーコア衣装 ヨリ）。
+    旧「封入カット」の記録はライブフォトへ移す（枚数は最大値で合算、取引参照も付け替え）。 */
+ Object.keys(store.counts).forEach(k=>{
+  const p=k.split("|");
+  if(p.length!==3||p[0]!=="s122"||p[2]!=="封入カット")return;
+  const nk=p[0]+"|"+p[1]+"|ライブフォト",old=store.counts[k],cur=store.counts[nk]||{o:0,t:0,g:0,s:0};
+  store.counts[nk]={o:Math.max(cur.o||0,old.o||0),t:Math.max(cur.t||0,old.t||0),
+   g:Math.max(cur.g||0,old.g||0),s:Math.max(cur.s||0,old.s||0)};
+  delete store.counts[k];changed=true;
+ });
+ (store.trades||[]).forEach(d=>{
+  ["give","want"].forEach(kind=>{
+   if(!Array.isArray(d[kind]))return;
+   d[kind]=d[kind].map(it=>{
+    if(it&&it.card){
+     const p=String(it.card).split("|");
+     if(p.length===3&&p[0]==="s122"&&p[2]==="封入カット"){changed=true;return {...it,card:p[0]+"|"+p[1]+"|ライブフォト"};}
+    }
+    return it;
+   });
+  });
+ });
  const fourCutIds=new Set(SERIES.filter(s=>/4カットフォト/.test(s.t)).map(s=>s.id));
  if(fourCutIds.size){
   Object.keys(store.counts).forEach(k=>{
