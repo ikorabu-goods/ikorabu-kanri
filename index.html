@@ -309,12 +309,13 @@ textarea.imgmemo{width:100%;border:2px solid #ecd9e6;border-radius:14px;padding:
 .colorpick{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
 .colorpick .clab{font-weight:900;font-size:15px;color:#5b4a63}
 .imgsample2{position:relative;width:152px;height:202px;margin:14px auto 4px;border-radius:16px;border:2.5px solid var(--line);background:linear-gradient(160deg,#fdeef4,#efe7fa)}
-.imgsample2 .slabel2{position:absolute;left:6px;right:6px;bottom:6px;background:rgba(70,58,94,.9);color:#fff;font-weight:800;font-size:13px;text-align:center;border-radius:9px;padding:7px 4px}
+.imgsample2 .slabel2{position:absolute;left:6px;right:6px;bottom:6px;background:#fff;color:#3a3444;font-weight:900;font-size:16px;line-height:1.35;text-align:center;border-radius:9px;padding:7px 4px}
+.imgsample2 .slabel2 small{font-size:12.5px;font-weight:800;color:#7d7296}
 .samplebadge{position:absolute;border-radius:999px;color:#fff;font-weight:900;padding:3px 13px;border:2.5px solid #fff;font-size:14.5px;z-index:2;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 .samplebadge.tr{top:8px;right:8px}
 .samplebadge.tl{top:8px;left:8px}
-.samplebadge.br{bottom:48px;right:8px}
-.samplebadge.bl{bottom:48px;left:8px}
+.samplebadge.br{bottom:72px;right:8px}
+.samplebadge.bl{bottom:72px;left:8px}
 .titleinput{width:100%;min-height:56px;margin-top:12px;border:2px solid #ecd9e6;border-radius:16px;padding:10px 16px;background:#fff;font-family:inherit;font-size:17px;font-weight:700;color:var(--ink)}
 .imgbackrow{display:flex;gap:10px;margin-top:14px}
 .imgbackrow button{flex:1;min-height:54px;border-radius:999px;border:2px solid var(--line);background:#fff;color:var(--deep);font-weight:900;font-size:15.5px;padding:8px}
@@ -420,7 +421,7 @@ footer{text-align:center;color:var(--sub);font-size:12.5px;font-weight:700;margi
 </div></nav>
 <div class="overlay" id="sheetOverlay"><div class="sheet" id="sheetBody" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast"></div>
-<script src="data.js?v=20261228-1304"></script>
+<script src="data.js?v=20261228-1308"></script>
 <script>
 "use strict";
 const MEMBERS=["大谷映美里","大場花菜","音嶋莉沙","齋藤樹愛羅","齊藤なぎさ","佐々木舞香","佐竹のん乃","髙松瞳","瀧脇笙古","野口衣織","諸橋沙夏","山本杏奈"];
@@ -861,7 +862,7 @@ let memberSel=null, memberCat="すべて", memberQ="", memberFilter="all", membe
 let listMember="すべて";
 let imgStep=1; /* 画像生成：1セットを選ぶ 2カスタマイズ 3プレビュー */
 let imgSel=null,imgQ="",imgCat="すべて",imgShown=60;
-let imgOpt={compGroup:true,baraGroup:true,splitGiveWant:true,
+let imgOpt={compGroup:true,baraGroup:true,splitGiveWant:true,showSetName:true,
  givePos:"tr",giveColor:"pink",wantPos:"tr",wantColor:"lavender",
  layout:"vertical",frame:true,title:""};
 const cardsCache=new Map();
@@ -1577,42 +1578,50 @@ function imgGroups(series){
  if(!imgOpt.baraGroup)baras.forEach(u=>groups.push({key:"set",label:u.series.t,units:[u]}));
  return {units:units,groups:groups,compCount:comps.length,baraCount:baras.length};
 }
-/* 画像の中身を組み立てる。sections=[{title,sub,tone,side,cards}]
-   titleは「譲ります」「求めてます」の大きな見出し、subは内訳。 */
+/* 画像の中身を組み立てる。sections=[{title,sub,tone,side,cards,blocks}]
+   titleは「譲ります」「求めてます」の大きな見出し、subは内訳。
+   blocksはセットごとのまとまり（セット名見出し用）で、
+   カードはblocksの順に並ぶ。cardsはblocksを平らにしたもの。 */
 function collectForImage(){
  const series=imgSelectedSeries();
  const base=[];series.forEach(s=>cardsOf(s).forEach(c=>base.push(c)));
  const g=imgGroups(series);
  const isGive=c=>rec(c.id).o>0;
  const isWant=c=>wantOf(rec(c.id))>0;
+ /* セット名を表示しない設定のときは、見出し・内訳にもセット名を出さない */
  const groupName=gr=>gr.key==="comp"?"全部そろってるセット（コンプ）"
-  :gr.key==="bara"?"そろってないセット（バラ）":gr.label;
+  :gr.key==="bara"?"そろってないセット（バラ）"
+  :imgOpt.showSetName?gr.label:"";
+ const blocksOf=(gr,filter)=>gr.units.map(u=>({
+   series:u.series,
+   cards:filter?u.cards.filter(filter):u.cards.slice()
+  })).filter(b=>b.cards.length);
+ const flat=blocks=>blocks.reduce((a,b)=>a.concat(b.cards),[]);
  let sections=[];
  if(imgOpt.splitGiveWant){
   [["give","譲ります","持ってるもの",isGive],
    ["want","求めてます","ほしいもの",isWant]].forEach(side=>{
    let sideCards=0;
    g.groups.forEach(gr=>{
-    const cards=[];
-    gr.units.forEach(u=>u.cards.forEach(c=>{if(side[3](c))cards.push(c);}));
+    const blocks=blocksOf(gr,side[3]),cards=flat(blocks);
     if(cards.length){
      sideCards+=cards.length;
-     sections.push({title:side[1],sub:side[2]+"・"+groupName(gr),
-      tone:side[0],side:side[0],cards:cards});
+     const gn=groupName(gr);
+     sections.push({title:side[1],sub:side[2]+(gn?"・"+gn:""),
+      tone:side[0],side:side[0],cards:cards,blocks:blocks});
     }
    });
    if(!sideCards)
     sections.push({title:side[1],sub:side[2]+"はまだありません",
-     tone:side[0],side:side[0],cards:[]});
+     tone:side[0],side:side[0],cards:[],blocks:[]});
   });
  }else{
   sections=g.groups.map(gr=>{
-   const cards=[];
-   gr.units.forEach(u=>u.cards.forEach(c=>cards.push(c)));
-   return {title:groupName(gr),
+   const blocks=blocksOf(gr,null),cards=flat(blocks);
+   return {title:groupName(gr)||"譲ります／求めてます",
     sub:gr.key==="set"?"譲ります／求めてます混ぜて表示"
      :gr.units.length+"セット・譲ります／求めてます混ぜて表示",
-    tone:gr.key,side:"mix",cards:cards};
+    tone:gr.key,side:"mix",cards:cards,blocks:blocks};
   }).filter(sec=>sec.cards.length);
  }
  let total=sections.reduce((a,x)=>a+x.cards.length,0);
@@ -1620,7 +1629,11 @@ function collectForImage(){
  if(total>IMG_MAX){
   truncated=true;let left=IMG_MAX;
   sections.forEach(sec=>{
-   sec.cards=sec.cards.slice(0,Math.max(0,left));left-=sec.cards.length;
+   sec.blocks.forEach(b=>{
+    b.cards=b.cards.slice(0,Math.max(0,left));left-=b.cards.length;
+   });
+   sec.blocks=sec.blocks.filter(b=>b.cards.length);
+   sec.cards=flat(sec.blocks);
   });
   total=IMG_MAX;
  }
@@ -1713,8 +1726,8 @@ function imgSampleHtml(){
  return '<div class="imgsample2">'
   +badge("譲 2枚",imgOpt.givePos,(IMG_BADGE_COLORS[imgOpt.giveColor]||IMG_BADGE_COLORS.pink).hex)
   +badge("求 1枚",imgOpt.wantPos,(IMG_BADGE_COLORS[imgOpt.wantColor]||IMG_BADGE_COLORS.lavender).hex)
-  +'<span class="slabel2">メンバー名 ポーズ</span></div>'
-  +'<p class="imgnote" style="text-align:center">数字の場所と色の見本です。「譲 2枚」＝持ってる2枚、「求 1枚」＝1枚ほしい、という意味です</p>';
+  +'<span class="slabel2">メンバー名<br><small>生写真・チュウ</small></span></div>'
+  +'<p class="imgnote" style="text-align:center">数字の場所と色の見本です。「譲 2枚」＝持ってる2枚、「求 1枚」＝1枚ほしい、という意味です。カードの下にはメンバー名とグッズの種類・ポーズが入ります</p>';
 }
 function renderImgStep2(){
  const selected=imgSelectedSeries(),selItems=imgItemCount(selected);
@@ -1731,6 +1744,8 @@ function renderImgStep2(){
   imgOptSegHtml("baraGroup",[[true,"まとめて出す"],[false,"まとめない"]]));
  h+=card("譲ります／求めてます","持ってるもの（譲ります）と、ほしいもの（求めてます）を分けて出すかどうか",
   imgOptSegHtml("splitGiveWant",[[true,"分けて出す"],[false,"混ぜて出す"]]));
+ h+=card("セットの名前","セットごとに、グッズの名前と種類（例：生写真・ぬいぐるみマスコット②）を表示するかどうか",
+  imgOptSegHtml("showSetName",[[true,"表示する"],[false,"表示しない"]]));
  h+=card("「譲ります」の数字","持ってる枚数（例：譲 2枚）を置く場所と色",
   imgPosSegHtml("givePos")+imgColorPickHtml("giveColor"));
  h+=card("「求めてます」の数字","何枚ほしいか（例：求 1枚）を置く場所と色",
@@ -1858,13 +1873,24 @@ function drawHeart(ctx,x,y,s,color){
  ctx.bezierCurveTo(.95,-.95,1.25,.05,0,.85);
  ctx.fill();ctx.restore();
 }
-function fitFont(ctx,text,maxW,size,weight,family){
+function fitFont(ctx,text,maxW,size,weight,family,minSize){
  let fs=size;
+ const floor=minSize||15;
  ctx.font=weight+" "+fs+"px "+family;
- while(fs>15&&ctx.measureText(text).width>maxW){
+ while(fs>floor&&ctx.measureText(text).width>maxW){
   fs-=2;ctx.font=weight+" "+fs+"px "+family;
  }
  return fs;
+}
+/* 長いセット名を最大2行に折る（2行目に入りきらない分は…にする） */
+function wrapSetTitle(ctx,text,maxW){
+ if(ctx.measureText(text).width<=maxW)return [text];
+ let line="",i=0;
+ while(i<text.length&&ctx.measureText(line+text[i]).width<=maxW)line+=text[i++];
+ let rest=text.slice(i);
+ while(rest.length&&ctx.measureText(rest+"…").width>maxW)rest=rest.slice(0,-1);
+ if(rest.length<text.length-i)rest+="…";
+ return [line,rest];
 }
 function paintImgBg(ctx,cv,title,sub){
  if(imgOpt.frame){
@@ -1922,8 +1948,8 @@ async function makeImage(scroll){
   msg.textContent="つくっています… "+done+" / "+t+" 種類";
  };
  const horizontal=imgOpt.layout==="horizontal";
- const cw=total<=12?252:total<=30?224:total<=80?196:total<=180?174:156;
- const gap=12,secPad=20,imgH=Math.round(cw*1.32),labelH=46,ch=imgH+labelH+12;
+ const cw=total<=12?264:total<=30?236:total<=80?208:total<=180?186:170;
+ const gap=12,secPad=20,imgH=Math.round(cw*1.32),labelH=88,ch=imgH+labelH+12;
  const colsFor=sec=>{
   const n=sec.cards.length;
   if(!n)return 1;
@@ -1931,14 +1957,40 @@ async function makeImage(scroll){
    if(picked.sections.length===1)return Math.min(n,10);
    return Math.min(n,n<=4?n:n<=12?3:n<=36?6:8);
   }
-  return Math.min(n,total<=12?4:total<=30?6:total<=80?8:9);
+  return Math.min(n,total<=12?4:total<=30?6:8);
  };
+ /* セット名見出しの高さを先に測る（長い名前は文字を少し小さくして2行まで。
+    カードが少なくてセクションが狭いときも、見出しが切れないよう幅を確保する） */
+ const mctx=document.createElement("canvas").getContext("2d");
  const sections=picked.sections.map(sec=>{
   const cols=colsFor(sec);
-  const rows=sec.cards.length?Math.ceil(sec.cards.length/cols):0;
-  return {title:sec.title,sub:sec.sub||"",tone:sec.tone,side:sec.side||"mix",cards:sec.cards,cols:cols,rows:rows,
-   w:secPad*2+cols*cw+(cols-1)*gap,
-   h:92+(rows?rows*ch+(rows-1)*gap:110)+secPad};
+  let w=secPad*2+cols*cw+(cols-1)*gap;
+  if(imgOpt.showSetName&&sec.blocks&&sec.blocks.length)w=Math.max(w,760);
+  let blocks=null,bodyH;
+  if(imgOpt.showSetName&&sec.blocks&&sec.blocks.length){
+   blocks=sec.blocks.map(b=>{
+    const rows=Math.ceil(b.cards.length/cols);
+    mctx.font='900 21px "M PLUS 1p",sans-serif';
+    const pillW=mctx.measureText(b.series.c||"").width+30;
+    let fs=29,lines;
+    while(true){
+     mctx.font='900 '+fs+'px "M PLUS 1p",sans-serif';
+     lines=wrapSetTitle(mctx,b.series.t||"",w-secPad*2-pillW-96);
+     /* 切れてしまう場合と、2行目が数文字だけになる場合は少し小さくして収める */
+     if(fs<=20||lines.length<2||(!lines[1].endsWith("…")&&lines[1].length>2))break;
+     fs-=3;
+    }
+    const lineH=fs+8,headH=lines.length*lineH+18;
+    return {series:b.series,cards:b.cards,rows:rows,lines:lines,pillW:pillW,
+     fs:fs,lineH:lineH,headH:headH,h:headH+10+rows*ch+(rows-1)*gap};
+   });
+   bodyH=blocks.reduce((a,b)=>a+b.h,0)+18*(blocks.length-1);
+  }else{
+   const rows=sec.cards.length?Math.ceil(sec.cards.length/cols):0;
+   bodyH=rows?rows*ch+(rows-1)*gap:110;
+  }
+  return {title:sec.title,sub:sec.sub||"",tone:sec.tone,side:sec.side||"mix",
+   cards:sec.cards,blocks:blocks,cols:cols,w:w,h:92+bodyH+secPad};
  });
  const head=206,outer=32,secGap=24,bottom=52;
  /* セクションの配置：縦並びは上から下へ、横並びは左から右へ（入りきらなければ次の行） */
@@ -2030,11 +2082,48 @@ async function makeImage(scroll){
    ctx.font='800 25px "M PLUS 1p",sans-serif';
    ctx.fillText("まだありません",sec.x+sec.w/2,sec.y+170);
   }
-  sec.cards.forEach((c,i)=>{
-   entries.push({card:c,tone:sec.tone,
-    px:sec.x+secPad+(i%sec.cols)*(cw+gap),
-    py:sec.y+92+Math.floor(i/sec.cols)*(ch+gap)});
-  });
+  if(sec.blocks){
+   /* セットごとの見出し（種類ピル＋セット名＋種数）を出してから、そのセットのカードを並べる */
+   let by=sec.y+92;
+   sec.blocks.forEach(b=>{
+    const hx=sec.x+secPad,hw=sec.w-secPad*2;
+    ctx.fillStyle="rgba(255,255,255,.88)";
+    roundRect(ctx,hx,by,hw,b.headH,14);ctx.fill();
+    ctx.strokeStyle="#ecd9e6";ctx.lineWidth=2;
+    roundRect(ctx,hx,by,hw,b.headH,14);ctx.stroke();
+    ctx.fillStyle=tone.main;
+    roundRect(ctx,hx,by,9,b.headH,4);ctx.fill();
+    /* 種類ピル（生写真／ラッフルくじ等） */
+    ctx.font='900 21px "M PLUS 1p",sans-serif';
+    const pillY=by+(b.headH-34)/2;
+    ctx.fillStyle=tone.soft;
+    roundRect(ctx,hx+20,pillY,b.pillW,34,17);ctx.fill();
+    ctx.fillStyle=tone.main;ctx.textAlign="center";
+    ctx.fillText(b.series.c||"",hx+20+b.pillW/2,pillY+24);
+    /* セット名（最大2行） */
+    ctx.fillStyle="#3a3444";ctx.textAlign="left";
+    ctx.font='900 '+b.fs+'px "M PLUS 1p",sans-serif';
+    const tx=hx+20+b.pillW+14;
+    const ty=by+(b.headH-(b.lines.length*b.lineH))/2+b.fs;
+    b.lines.forEach((line,li)=>ctx.fillText(line,tx,ty+li*b.lineH));
+    ctx.textAlign="right";ctx.fillStyle="#7d7296";
+    ctx.font='900 23px "M PLUS 1p",sans-serif';
+    ctx.fillText(b.cards.length+"種",hx+hw-16,by+b.headH/2+8);
+    const cy=by+b.headH+10;
+    b.cards.forEach((c,i)=>{
+     entries.push({card:c,tone:sec.tone,
+      px:sec.x+secPad+(i%sec.cols)*(cw+gap),
+      py:cy+Math.floor(i/sec.cols)*(ch+gap)});
+    });
+    by+=b.h+18;
+   });
+  }else{
+   sec.cards.forEach((c,i)=>{
+    entries.push({card:c,tone:sec.tone,
+     px:sec.x+secPad+(i%sec.cols)*(cw+gap),
+     py:sec.y+92+Math.floor(i/sec.cols)*(ch+gap)});
+   });
+  }
  });
  /* 先に枠と名前だけ描いて、画像は読み込めた順に差し込む */
  entries.forEach(e=>{
@@ -2044,12 +2133,19 @@ async function makeImage(scroll){
   roundRect(ctx,e.px,e.py,cw,ch,16);ctx.stroke();
   ctx.fillStyle="#fdeef4";
   roundRect(ctx,e.px+6,e.py+6,cw-12,imgH,11);ctx.fill();
-  ctx.fillStyle="rgba(70,58,94,.9)";
-  roundRect(ctx,e.px+6,e.py+6+imgH+2,cw-12,labelH-4,9);ctx.fill();
-  ctx.textAlign="center";ctx.fillStyle="#ffffff";
-  const name=(c.member||"集合・全体")+(c.cut?" "+cutLabel(c.cut):"");
-  fitFont(ctx,name,cw-22,26,"800",'"M PLUS 1p",sans-serif');
-  ctx.fillText(name,e.px+cw/2,e.py+6+imgH+34);
+  /* カード下：誰の（メンバー名を大きく）＋なんのグッズか（種類・ポーズ） */
+  const ly=e.py+6+imgH;
+  ctx.strokeStyle="#f0e2ee";ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(e.px+10,ly+4);ctx.lineTo(e.px+cw-10,ly+4);ctx.stroke();
+  ctx.textAlign="center";
+  const memberName=c.member||"集合・全体";
+  ctx.fillStyle="#3a3444";
+  fitFont(ctx,memberName,cw-20,Math.round(cw*.14),"900",'"M PLUS 1p",sans-serif',18);
+  ctx.fillText(memberName,e.px+cw/2,ly+44);
+  const kind=(c.series.c||"")+(c.cut?"・"+cutLabel(c.cut):"");
+  ctx.fillStyle="#7d7296";
+  fitFont(ctx,kind,cw-16,Math.round(cw*.105),"800",'"M PLUS 1p",sans-serif',13);
+  ctx.fillText(kind,e.px+cw/2,ly+78);
  });
  cv.style.display="block";
  setBar(0,total);
@@ -2389,7 +2485,7 @@ function openHelp(){
   +'<p><b style="color:var(--ink)">メンバー一覧</b>：ホームでメンバーを選ぶと、その人のグッズ全部が見られて、その場で記録できます。</p>'
   +'<p><b style="color:var(--ink)">譲り</b>：持ってるものが、そのまま譲りになります。別に入力しなくて大丈夫です。</p>'
   +'<p><b style="color:var(--ink)">トレード管理</b>：「＋新規取引」から、取引する相手のXアカウント名・日時・場所・トレするものを入れて管理できます。譲・求の一覧もタブで見られます。</p>'
-  +'<p><b style="color:var(--ink)">画像生成</b>：①セットを選ぶ → ②カスタマイズ（コンプ／バラのまとめ方、譲りと求めを分けるか、数字の場所と色、並べ方、フレーム、画像の名前）→ ③プレビューで保存・シェア、の順です。</p>'
+  +'<p><b style="color:var(--ink)">画像生成</b>：①セットを選ぶ → ②カスタマイズ（コンプ／バラのまとめ方、譲りと求めを分けるか、セットの名前を表示するか、数字の場所と色、並べ方、フレーム、画像の名前）→ ③プレビューで保存・シェア、の順です。</p>'
   +'<p>記録はこの端末の中だけに保存されます。名前やアカウントはいりません。</p></div>');
 }
 function bindSheet(){
