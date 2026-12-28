@@ -438,7 +438,7 @@ footer{text-align:center;color:var(--sub);font-size:12.5px;font-weight:700;margi
 </div></nav>
 <div class="overlay" id="sheetOverlay"><div class="sheet" id="sheetBody" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast"></div>
-<script src="data.js?v=20261228-1505"></script>
+<script src="data.js?v=20261228-1510"></script>
 <script>
 "use strict";
 const MEMBERS=["大谷映美里","大場花菜","音嶋莉沙","齋藤樹愛羅","齊藤なぎさ","佐々木舞香","佐竹のん乃","髙松瞳","瀧脇笙古","野口衣織","諸橋沙夏","山本杏奈"];
@@ -492,7 +492,8 @@ function setRec(id,r){
 function wantOf(r){return Math.max(0,r.t-r.o);}
 function imgOf(card){
  const s=card.series;
- if(s.c==="CD封入"||s.c==="DVD・Blu-ray封入")return null;
+ /* メンバー別画像がある場合は封入でも表示する（送ってもらった封入写真など）。
+    封入の「画像なし」は、メンバー別画像が無いときに全体画像で代用しないためのもの。 */
  if(card.member&&s.mimg&&s.mimg[card.member])return s.mimg[card.member];
  /* 公式ショップ商品ページのメンバー別画像（500×500にその人分だけ）。
     全員集合画像から切り抜くより約3倍の解像度で表示できる。 */
@@ -500,6 +501,7 @@ function imgOf(card){
   const i=membersOf(s).indexOf(card.member);
   if(i>=0&&s.mimgs[i])return "https://storage-store.plusmember.jp/upload/save_image/"+s.mimgs[i];
  }
+ if(s.c==="CD封入"||s.c==="DVD・Blu-ray封入")return null;
  return s.img||null;
 }
 function isMemberImg(card){
@@ -916,8 +918,12 @@ function donutHtml(rate,label){
   +'<div class="ctr-label"><small>'+esc(label)+'</small><b>'+rate.toFixed(1)+'%</b></div></div>';
 }
 function thumbHtml(s){
- if(s.img&&s.c!=="CD封入"&&s.c!=="DVD・Blu-ray封入")
-  return '<div class="thumb"><img src="'+esc(s.img)+'" alt="" loading="lazy" onerror="this.remove()"></div>';
+ /* セット一覧のサムネイル。全体画像が無くてもメンバー別画像があればそれを出す
+    （封入で送ってもらった写真が一覧でも見えるように）。 */
+ const mimg=s.mimg?Object.values(s.mimg)[0]:null;
+ const src=(s.c==="CD封入"||s.c==="DVD・Blu-ray封入")?mimg:(s.img||mimg);
+ if(src)
+  return '<div class="thumb"><img src="'+esc(src)+'" alt="" loading="lazy" onerror="this.remove()"></div>';
  return '<div class="thumb"><span class="noimg2">♡</span></div>';
 }
 function phHtml(card,extraCls){
