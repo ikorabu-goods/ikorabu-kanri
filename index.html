@@ -419,7 +419,7 @@ footer{text-align:center;color:var(--sub);font-size:12.5px;font-weight:700;margi
 </div></nav>
 <div class="overlay" id="sheetOverlay"><div class="sheet" id="sheetBody" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast"></div>
-<script src="data.js?v=20261228-1228"></script>
+<script src="data.js?v=20261228-1233"></script>
 <script>
 "use strict";
 const MEMBERS=["大谷映美里","大場花菜","音嶋莉沙","齋藤樹愛羅","齊藤なぎさ","佐々木舞香","佐竹のん乃","髙松瞳","瀧脇笙古","野口衣織","諸橋沙夏","山本杏奈"];
@@ -855,7 +855,7 @@ let statsTab="all";
 let memberSel=null, memberCat="すべて", memberQ="", memberFilter="all", memberSort="new", memberShown=24, memberGroup=false;
 let listMember="すべて";
 let imgStep=1; /* 画像生成：1セットを選ぶ 2カスタマイズ 3プレビュー */
-let imgSel=null,imgQ="",imgShown=60;
+let imgSel=null,imgQ="",imgCat="すべて",imgShown=60;
 let imgOpt={compGroup:true,baraGroup:true,splitGiveWant:true,
  givePos:"tr",giveColor:"pink",wantPos:"tr",wantColor:"lavender",
  layout:"vertical",frame:true,title:""};
@@ -1521,7 +1521,7 @@ function imgSelectedSeries(){
 }
 function imgItemCount(list){return list.reduce((a,s)=>a+cardsOf(s).length,0);}
 function imgFilteredSeries(){
- return imgSeriesSorted().filter(s=>matchQuery(s,imgQ));
+ return imgSeriesSorted().filter(s=>(imgCat==="すべて"||s.c===imgCat)&&matchQuery(s,imgQ));
 }
 /* コンプ＝そのセットの全種を持っている。バラ＝それ以外 */
 function imgIsComp(s){
@@ -1611,11 +1611,16 @@ function renderImgStep1(){
  let h='<div class="imgpage">'+imgStepperHtml();
  h+='<div class="imgsec"><h3><i>1</i>セットを選ぶ</h3>'
   +'<p class="imgnote" style="margin:0 2px 10px">画像に入れたいセットにチェックしてね。販売順（新しい順）です。1枚に入るのは'+IMG_MAX+'種までです。</p>'
+  +'<div class="chips" id="imgCatChips">'
+  +["すべて"].concat(CATEGORIES).map(c=>'<button type="button" data-imgcat="'+esc(c)+'" class="'+(imgCat===c?"on":"")+'">'+esc(c)+'</button>').join("")
+  +'</div>'
   +'<div class="searchrow"><input class="searchbox" id="imgQ" type="search" placeholder="セット名・衣装で検索（例：ドーム、ラッフル）" value="'+esc(imgQ)+'" aria-label="検索"></div>'
   +'<div class="imgtools"><button type="button" id="imgAll">全部選ぶ</button>'
   +'<button type="button" id="imgNone">全部はずす</button>'
-  +'<span class="note">'+(imgQ?"検索中は、検索結果だけに効きます":"")+'</span></div>';
- if(!filtered.length)h+=emptyHtml("見つかりませんでした","検索のことばを変えてみてね。");
+  +'<span class="note">'+(imgCat!=="すべて"||imgQ
+   ?"表示中の"+(imgCat!=="すべて"?"「"+esc(imgCat)+"」":"")+(imgQ?"検索結果":"")+"だけに効きます"
+   :"")+'</span></div>';
+ if(!filtered.length)h+=emptyHtml("見つかりませんでした","カテゴリや検索のことばを変えてみてね。");
  else{
   h+=filtered.slice(0,imgShown).map(s=>{
    const st=seriesStats(s),on=imgSel.has(s.id),comp=imgIsComp(s);
@@ -2322,7 +2327,7 @@ function render(keepScroll){
  }
  if(keepScroll)window.scrollTo(0,y);
 }
-function go(v){if(v==="image")imgStep=1;view=v;render();window.scrollTo(0,0);}
+function go(v){if(v==="image"){imgStep=1;imgCat="すべて";imgShown=60;}view=v;render();window.scrollTo(0,0);}
 function openSet(id,back){
  detailId=id;detailBack=back||view;detailMode="all";detailMember=null;detailFilter="all";
  go("detail");
@@ -2420,6 +2425,11 @@ function bindMain(){
  });
  const ititle=$("imgTitle");
  if(ititle)ititle.oninput=()=>{imgOpt.title=ititle.value;};
+ main.querySelectorAll("[data-imgcat]").forEach(b=>b.onclick=()=>{
+  imgCat=b.dataset.imgcat;imgShown=60;render(true);
+  const on=main.querySelector("[data-imgcat].on");
+  if(on&&on.scrollIntoView)on.scrollIntoView({block:"nearest",inline:"center"});
+ });
  const iq=$("imgQ");
  if(iq)iq.oninput=()=>keepFocus("imgQ",()=>{imgQ=iq.value.trim();imgShown=60;});
  const imo=$("imgMore");if(imo)imo.onclick=()=>{imgShown+=60;render(true);};
