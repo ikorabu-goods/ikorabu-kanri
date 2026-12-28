@@ -319,7 +319,8 @@ textarea.imgmemo{width:100%;border:2px solid #ecd9e6;border-radius:14px;padding:
 .imgbackrow{display:flex;gap:10px;margin-top:14px}
 .imgbackrow button{flex:1;min-height:54px;border-radius:999px;border:2px solid var(--line);background:#fff;color:var(--deep);font-weight:900;font-size:15.5px;padding:8px}
 .seclabel{font-weight:900;color:var(--deep);margin:18px 2px 4px;font-family:"Zen Maru Gothic",sans-serif}
-#imgPreview{width:100%;border-radius:20px;border:2px solid var(--line);margin-top:14px;display:none;background:#fff}
+#imgPreview,#imgPreviewImg{width:100%;border-radius:20px;border:2px solid var(--line);margin-top:14px;display:none;background:#fff}
+.imghint{font-weight:800;color:var(--sub);text-align:center;margin:10px 4px 0;font-size:14px;line-height:1.6}
 .imgmsg{font-weight:800;color:var(--sub);text-align:center;margin:12px 0 6px}
 .imgbar{height:10px;border-radius:99px;background:var(--soft);overflow:hidden;margin:8px 0 4px;display:none}
 .imgbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--pink));border-radius:99px;transition:width .2s}
@@ -419,7 +420,7 @@ footer{text-align:center;color:var(--sub);font-size:12.5px;font-weight:700;margi
 </div></nav>
 <div class="overlay" id="sheetOverlay"><div class="sheet" id="sheetBody" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast"></div>
-<script src="data.js?v=20261228-1301"></script>
+<script src="data.js?v=20261228-1304"></script>
 <script>
 "use strict";
 const MEMBERS=["大谷映美里","大場花菜","音嶋莉沙","齋藤樹愛羅","齊藤なぎさ","佐々木舞香","佐竹のん乃","髙松瞳","瀧脇笙古","野口衣織","諸橋沙夏","山本杏奈"];
@@ -1753,8 +1754,10 @@ function renderImgStep3(){
   +'<p class="imgmsg" id="imgMsg">つくっています…</p>'
   +'<div class="imgbar" id="imgBar"><i></i></div>'
   +'<canvas id="imgPreview"></canvas>'
+  +'<img id="imgPreviewImg" alt="つくった画像のプレビュー">'
+  +'<p class="imghint" id="imgHint" style="display:none">iPhoneの人は、画像を長押しして「写真に追加」でも保存できるよ。</p>'
   +'<div class="tradefoot" id="imgFoot" style="display:none">'
-  +'<button type="button" class="bigbtn pink" id="imgSave">保存する</button>'
+  +'<button type="button" class="bigbtn pink" id="imgSave">写真に保存する</button>'
   +'<button type="button" class="bigbtn light" id="imgShare">シェアする</button></div>'
   +'<div class="imgbackrow">'
   +'<button type="button" data-imgstep="2">カスタマイズに戻る</button>'
@@ -1895,14 +1898,17 @@ function paintImgBg(ctx,cv,title,sub){
   drawHeart(ctx,cv.width/2+320,118,11,"#f6c9dc");
  }
 }
-let imgGenToken=0,imgBlobCache=null,imgBlobName="";
+let imgGenToken=0,imgBlobCache=null,imgBlobName="",imgPreviewUrl="";
 async function makeImage(scroll){
  const token=++imgGenToken;
  const t0=performance.now();
  const picked=collectForImage();
  const msg=$("imgMsg"),cv=$("imgPreview"),bar=$("imgBar"),foot=$("imgFoot");
+ const previewImg=$("imgPreviewImg"),hint=$("imgHint");
  if(!msg||!cv)return;
  imgBlobCache=null;
+ if(previewImg)previewImg.style.display="none";
+ if(hint)hint.style.display="none";
  const total=picked.total;
  if(!total){
   msg.textContent=imgOpt.splitGiveWant
@@ -2102,7 +2108,6 @@ async function makeImage(scroll){
   }
  },(done,t)=>{if(token===imgGenToken)setBar(done,t);});
  if(token!==imgGenToken)return;
- cv.style.display="block";
  if(bar)bar.style.display="none";
  const safeName=title.replace(/[\\/:*?"<>|]/g,"").trim();
  imgBlobName=(safeName||"ikorabu-image")+".jpg";
@@ -2115,33 +2120,61 @@ async function makeImage(scroll){
   return;
  }
  if(token!==imgGenToken)return;
+ /* プレビューはcanvasではなく画像として出す（iPhoneで長押し保存できるように） */
+ let shown=cv;
+ if(previewImg){
+  try{
+   if(imgPreviewUrl)URL.revokeObjectURL(imgPreviewUrl);
+   imgPreviewUrl=URL.createObjectURL(imgBlobCache);
+   previewImg.src=imgPreviewUrl;
+   previewImg.style.display="block";
+   cv.style.display="none";
+   shown=previewImg;
+  }catch(e){cv.style.display="block";}
+ }else cv.style.display="block";
+ if(hint)hint.style.display="block";
  const sec=((performance.now()-t0)/1000).toFixed(1);
  msg.textContent=total+"種を入れました（"+sec+"秒）。"
   +(picked.truncated?"1枚に入る上限"+IMG_MAX+"種まで表示しています。":"")
-  +"下のボタンで保存・シェアできます。";
+  +"「写真に保存する」を押してね。";
  if(foot)foot.style.display="flex";
- if(scroll)cv.scrollIntoView({behavior:"smooth",block:"center"});
+ if(scroll)shown.scrollIntoView({behavior:"smooth",block:"center"});
 }
 async function imgBlob(){
  if(imgBlobCache)return imgBlobCache;
  await makeImage(false);
  return imgBlobCache;
 }
-async function saveImage(){
- const b=await imgBlob();if(!b)return;
+function downloadImage(b){
  const a=document.createElement("a");
  a.href=URL.createObjectURL(b);a.download=imgBlobName||"ikorabu.jpg";a.click();
  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
  toast("保存しました");
 }
+/* 共有シートに画像ファイルを出す。iPhone Safariではここから
+   「画像を保存」を選ぶと「写真」アプリに入る。
+   戻り値 true = 共有シートで処理済み（キャンセル含む。エラー表示しない）
+   false = 共有シートが使えない／失敗したのでダウンロードに回す */
+async function shareImageFile(b){
+ if(!navigator.share||!navigator.canShare)return false;
+ let file;
+ try{file=new File([b],imgBlobName||"ikorabu.jpg",{type:"image/jpeg"});}
+ catch(e){return false;}
+ let ok=false;
+ try{ok=navigator.canShare({files:[file]});}catch(e){ok=false;}
+ if(!ok)return false;
+ try{await navigator.share({files:[file],title:"=LOVE 生写真"});return true;}
+ catch(e){return !!(e&&e.name==="AbortError");}
+}
+async function saveImage(){
+ const b=imgBlobCache||await imgBlob();if(!b)return;
+ if(await shareImageFile(b))return;
+ downloadImage(b);
+}
 async function shareImage(){
- const b=await imgBlob();if(!b)return;
- const file=new File([b],imgBlobName||"ikorabu.jpg",{type:"image/jpeg"});
- if(navigator.canShare&&navigator.canShare({files:[file]})){
-  try{await navigator.share({files:[file],title:"=LOVE 生写真"});return;}
-  catch(e){if(e.name==="AbortError")return;}
- }
- saveImage();
+ const b=imgBlobCache||await imgBlob();if(!b)return;
+ if(await shareImageFile(b))return;
+ downloadImage(b);
 }
 
 /* ===== 統計 ===== */
