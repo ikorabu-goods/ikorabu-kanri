@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>=LOVE 生写真・グッズ管理</title>
 <meta name="description" content="=LOVEの生写真・グッズの持ってるもの・求めてるものを記録できる管理ページ">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -208,21 +211,43 @@ form.addform textarea{width:100%;margin-top:5px;border:2px solid var(--line);bor
 form.addform .dtrow{display:grid;grid-template-columns:1.25fr 1fr;gap:10px}
 .bigbtn.pink{background:var(--pink);box-shadow:0 6px 18px rgba(232,139,176,.45)}
 .bigbtn.danger{background:#fff;border:2px solid #f0b9cd;color:#c2507f;box-shadow:none}
-/* image maker */
-.imgpick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 6px}
-.imgpick>div{min-height:78px;border:3px solid var(--line);background:#fff;border-radius:20px;font-weight:900;font-size:19px;color:var(--sub);padding:10px 6px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.imgpick>div small{display:block;font-size:13px;font-weight:800;margin-top:3px}
-.imgpick>div.give{background:#fdeef4;border-color:var(--pink);color:#c2507f}
-.imgpick>div.want{background:var(--soft);border-color:var(--acc);color:var(--deep)}
-details.imgmore{background:#fff;border:2px solid var(--line);border-radius:18px;padding:12px 14px;margin:12px 0}
-details.imgmore summary{font-weight:900;color:var(--deep);cursor:pointer;font-size:15px}
-.optgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
-.opt{border:2px solid var(--line);background:#fff;border-radius:16px;padding:12px 4px;text-align:center;font-weight:800;font-size:13.5px;color:var(--sub)}
-.opt .ic{display:block;font-size:22px;margin-bottom:5px;color:var(--acc)}
-.opt.on{border-color:var(--acc);background:var(--soft2);color:var(--deep)}
-.checkrow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-.checkrow label{display:flex;align-items:center;gap:7px;background:#fff;border:2px solid var(--line);border-radius:999px;padding:9px 16px;font-weight:800;font-size:14.5px}
-.checkrow input{width:20px;height:20px;accent-color:var(--acc)}
+/* image maker: 3ステップ（セットを選ぶ→見た目→できあがり） */
+.stepper{display:flex;align-items:center;gap:6px;margin:14px 2px 6px}
+.stepper .stp{display:flex;align-items:center;gap:7px;font-weight:900;font-size:14.5px;color:var(--sub);white-space:nowrap}
+.stepper .stp i{width:27px;height:27px;border-radius:50%;background:#fff;border:2.5px solid var(--line);color:var(--sub);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:14px;flex:none}
+.stepper .stp.on{color:var(--deep)}
+.stepper .stp.on i{background:var(--acc);border-color:var(--acc);color:#fff}
+.stepper .stp.done{color:var(--pink)}
+.stepper .stp.done i{background:#fdeef4;border-color:var(--pink);color:#c2507f}
+.stepper .bar{flex:1;height:3px;border-radius:99px;background:var(--line);min-width:12px}
+.imgtools{display:flex;align-items:center;gap:16px;margin:2px 2px 10px}
+.imgtools button{border:none;background:none;font-weight:900;font-size:15px;color:var(--deep);padding:8px 2px;text-decoration:underline;text-underline-offset:3px}
+.imgtools .note{margin-left:auto;font-size:12.5px;color:var(--sub);font-weight:700;text-align:right}
+.imgsetrow{display:flex;align-items:center;gap:11px;background:#fff;border:2px solid var(--line);border-radius:18px;padding:9px 12px;margin-bottom:9px;cursor:pointer}
+.imgsetrow.sel{border-color:var(--pink);background:#fff7fa;box-shadow:0 4px 14px rgba(232,139,176,.16)}
+.imgsetrow input{width:27px;height:27px;accent-color:var(--pink);flex:none;margin:0}
+.imgsetrow .thumb{width:58px;height:48px}
+.imgsetrow .info{flex:1;min-width:0}
+.imgsetrow .t{font-weight:800;font-size:15px;line-height:1.35}
+.imgsetrow .meta{font-size:12.5px;color:var(--sub);font-weight:700;margin-top:3px;display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.imgsetrow .cnt{flex:none;text-align:center;color:var(--sub);font-weight:800;font-size:12px}
+.imgsetrow .cnt b{display:block;font-size:18px;color:var(--deep);font-family:"M PLUS Rounded 1c",sans-serif}
+.imgfootbar{position:sticky;bottom:92px;z-index:20;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border:2px solid var(--line);border-radius:999px;padding:7px 8px 7px 20px;box-shadow:0 8px 24px rgba(122,95,192,.22);margin:14px 0}
+.imgfootbar .sum{flex:1;font-weight:800;font-size:14.5px;color:var(--sub);line-height:1.4}
+.imgfootbar .sum b{color:var(--deep);font-size:16px}
+.imgfootbar .next{flex:none;border:none;border-radius:999px;background:var(--pink);color:#fff;font-size:17px;font-weight:900;padding:15px 34px;box-shadow:0 6px 18px rgba(232,139,176,.45)}
+.imgfootbar .next:disabled{opacity:.4;box-shadow:none}
+.imgfootbar .back{flex:none;border:2px solid var(--line);border-radius:999px;background:#fff;color:var(--deep);font-size:15px;font-weight:900;padding:13px 20px}
+.imgsample{position:relative;width:148px;margin:6px auto 2px}
+.imgsample .ph{border-radius:14px;border:2.5px solid var(--line)}
+.imgsample .sbadge{position:absolute;top:8px;right:8px;border-radius:999px;color:#fff;font-weight:900;font-size:13px;padding:3px 11px;z-index:4}
+.imgsample .sbadge.own{background:var(--acc)}
+.imgsample .sbadge.want{background:var(--pink);top:42px}
+.imgsample .slabel{background:rgba(70,58,94,.88);color:#fff;font-weight:800;font-size:13px;text-align:center;border-radius:0 0 12px 12px;padding:5px 4px;margin-top:-6px;position:relative;z-index:4}
+.imgtoggle{display:flex;align-items:center;gap:11px;background:#fff;border:2px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:9px;font-weight:800;font-size:15.5px;cursor:pointer}
+.imgtoggle input{width:26px;height:26px;accent-color:var(--pink);flex:none;margin:0}
+.imgtoggle small{display:block;font-size:12.5px;color:var(--sub);font-weight:700;margin-top:2px}
+.imgtoggle .dot{margin-left:auto;width:20px;height:20px;border-radius:7px;flex:none}
 .seclabel{font-weight:900;color:var(--deep);margin:18px 2px 4px;font-family:"Zen Maru Gothic",sans-serif}
 #imgPreview{width:100%;border-radius:20px;border:2px solid var(--line);margin-top:14px;display:none;background:#fff}
 .imgmsg{font-weight:800;color:var(--sub);text-align:center;margin:12px 0 6px}
@@ -324,7 +349,7 @@ footer{text-align:center;color:var(--sub);font-size:12.5px;font-weight:700;margi
 </div></nav>
 <div class="overlay" id="sheetOverlay"><div class="sheet" id="sheetBody" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast"></div>
-<script src="data.js"></script>
+<script src="data.js?v=20261228-0945"></script>
 <script>
 "use strict";
 const MEMBERS=["大谷映美里","大場花菜","音嶋莉沙","齋藤樹愛羅","齊藤なぎさ","佐々木舞香","佐竹のん乃","髙松瞳","瀧脇笙古","野口衣織","諸橋沙夏","山本杏奈"];
@@ -758,7 +783,9 @@ let tradeTab="deals", listTab="give", tradeMember="すべて", tradeSort="new", 
 let dealId=null, dealQ="", dealFilter="すべて";
 let statsTab="all";
 let memberSel=null, memberCat="すべて", memberQ="", memberFilter="all", memberSort="new", memberShown=24, memberGroup=false;
-let listMember="すべて", imgMember="すべて";
+let listMember="すべて";
+let imgStep=1,imgSel=null,imgQ="",imgShown=60;
+let imgOpt={own:true,want:true,fade:true,group:true,dir:"v"};
 const cardsCache=new Map();
 const _cardsOf=cardsOf;
 cardsOf=function(s){if(!cardsCache.has(s.id))cardsCache.set(s.id,_cardsOf(s));return cardsCache.get(s.id);};
@@ -820,7 +847,7 @@ function renderHome(){
  const menus=[
   ["collection","▦","コレクション","所持一覧"],
   ["trade","♡","トレード管理","取引の相手・日時"],
-  ["image","▧","画像生成","トレード画像"],
+  ["image","▧","画像生成","セットを選んでつくる"],
   ["list","☰","セット一覧","過去〜最新"],
   ["stats","▥","統計・レポート","収集率・コンプ"],
   ["mypage","◯","マイページ","設定・推し"]];
@@ -1383,42 +1410,126 @@ function openDealForm(id){
  });
 }
 
-/* ===== 画像生成 ===== */
-function collectForImage(){
- /* 譲り＝持ってるもの（所持枚数）、求め＝集めたい−持ってる。1枚に両方並べる */
- const give=[],want=[];
- allSeries().forEach(s=>{
-  cardsOf(s).forEach(c=>{
-   if(imgMember!=="すべて"&&c.member!==imgMember)return;
-   if(tradeSel.size&&!tradeSel.has(c.id))return;
-   const r=rec(c.id);
-   if(r.o>0)give.push({c:c,kind:"give"});
-   if(wantOf(r)>0)want.push({c:c,kind:"want"});
-  });
+/* ===== 画像生成（3ステップ：セットを選ぶ→見た目→できあがり） ===== */
+const IMG_MAX=360; /* 1枚に入れる上限（種） */
+function imgSeriesSorted(){return allSeries().slice().sort(bySale);} /* 販売順（新しい順） */
+function imgDefaultSeries(){
+ /* 初期選択：持ってる／求めてるものがあるセット。無ければ新しい3セット */
+ const sorted=imgSeriesSorted(),picked=[];let n=0;
+ sorted.forEach(s=>{
+  const cards=cardsOf(s);
+  const has=cards.some(c=>{const r=rec(c.id);return r.o>0||wantOf(r)>0;});
+  if(has&&n+cards.length<=IMG_MAX){picked.push(s);n+=cards.length;}
  });
- const byMember=(a,b)=>(MEMBERS.indexOf(a.c.member)-MEMBERS.indexOf(b.c.member))||bySale(a.c.series,b.c.series);
- give.sort(byMember);want.sort(byMember);
- return {give:give,want:want};
+ if(!picked.length){
+  sorted.slice(0,3).forEach(s=>{
+   const cards=cardsOf(s);
+   if(n+cards.length<=IMG_MAX){picked.push(s);n+=cards.length;}
+  });
+ }
+ return picked;
+}
+function imgEnsureSel(){
+ if(!imgSel)imgSel=new Set(imgDefaultSeries().map(s=>s.id));
+ return imgSel;
+}
+function imgSelectedSeries(){
+ imgEnsureSel();
+ return imgSeriesSorted().filter(s=>imgSel.has(s.id));
+}
+function imgItemCount(list){return list.reduce((a,s)=>a+cardsOf(s).length,0);}
+function imgFilteredSeries(){
+ return imgSeriesSorted().filter(s=>matchQuery(s,imgQ));
+}
+function collectForImage(){
+ const series=imgSel?imgSelectedSeries():imgDefaultSeries();
+ const cards=[];
+ series.forEach(s=>cardsOf(s).forEach(c=>cards.push(c)));
+ return {series:series,cards:cards};
+}
+function imgStepperHtml(){
+ const steps=["セットを選ぶ","見た目","できあがり"];
+ return '<div class="stepper">'+steps.map((t,i)=>{
+  const n=i+1,cls=n===imgStep?" on":n<imgStep?" done":"";
+  return (i?'<span class="bar"></span>':"")
+   +'<span class="stp'+cls+'"><i>'+(n<imgStep?"✓":n)+'</i>'+t+'</span>';
+ }).join("")+'</div>';
 }
 function renderImage(){
- const picked=collectForImage();
- const giveN=picked.give.length,wantN=picked.want.length;
- const total=giveN+wantN;
- let h='<div class="imgpick">'
-  +'<div class="give">譲<small>持ってるもの・'+giveN+'種</small></div>'
-  +'<div class="want">求<small>求めてるもの・'+wantN+'種</small></div>'
-  +'</div>'
-  +(tradeSel.size?'<p style="font-weight:800;color:var(--deep);text-align:center">トレードで選んだ '+tradeSel.size+' 種だけを入れます。<button type="button" id="clearSel" style="border:none;background:none;color:var(--pink);font-weight:900;text-decoration:underline">選択を消す</button></p>':"")
-  +'<p class="imgmsg" id="imgMsg">'
-  +(total?'譲'+Math.min(giveN,60)+'種・求'+Math.min(wantN,60)+'種でつくります'
-    :"持ってるもの・求めてるものがまだありません。「持ってる」「求めてる」の＋を押してね。")
-  +'</p><div class="imgbar" id="imgBar"><i></i></div><canvas id="imgPreview"></canvas>'
-  +'<div class="tradefoot" id="imgFoot" style="display:none"><button type="button" class="bigbtn" id="imgSave">画像を保存する</button>'
-  +'<button type="button" class="bigbtn light" id="imgShare">シェアする</button></div>'
-  +'<details class="imgmore"><summary>メンバーで絞る</summary>'
-  +'<div style="margin-top:10px">'+memChipsHtml(imgMember,"imgmember")+'</div></details>'
-  +scopeHtml();
- return h;
+ imgEnsureSel();
+ const selected=imgSelectedSeries();
+ const selItems=imgItemCount(selected);
+ let h=imgStepperHtml();
+ if(imgStep===1){
+  const filtered=imgFilteredSeries();
+  h+='<p style="font-weight:700;color:var(--sub);margin:8px 2px 10px">画像に入れたいセットにチェックしてね。持ってる・求めてるものがあるセットは最初から選んであります。</p>'
+   +'<div class="searchrow"><input class="searchbox" id="imgQ" type="search" placeholder="セット名・衣装で検索（例：ドーム）" value="'+esc(imgQ)+'" aria-label="検索"></div>'
+   +'<div class="imgtools"><button type="button" id="imgAll">全部選ぶ</button>'
+   +'<button type="button" id="imgNone">全部はずす</button>'
+   +'<span class="note">1枚に入るのは'+IMG_MAX+'種まで'
+   +(imgQ?'<br>検索中のセットに効きます':"")+'</span></div>';
+  if(!filtered.length)h+=emptyHtml("見つかりませんでした","検索のことばを変えてみてね。");
+  else{
+   h+=filtered.slice(0,imgShown).map(s=>{
+    const st=seriesStats(s),on=imgSel.has(s.id);
+    return '<label class="imgsetrow'+(on?" sel":"")+'">'
+     +'<input type="checkbox" data-imgset="'+esc(s.id)+'"'+(on?" checked":"")+' aria-label="選ぶ">'
+     +thumbHtml(s)
+     +'<span class="info"><span class="t">'+esc(s.t)+'</span>'
+     +'<span class="meta"><span class="catpill">'+esc(s.c)+'</span>'
+     +(s.d?'<span class="num">'+String(s.d).slice(0,4)+"/"+String(s.d).slice(4,6)+'</span>':"")
+     +'<span>所持 '+st.owned+'種</span>'
+     +(st.want?'<span style="color:#c2507f">求め あと'+st.want+'枚</span>':"")
+     +'</span></span>'
+     +'<span class="cnt"><b>'+st.total+'</b>種</span></label>';
+   }).join("");
+   if(filtered.length>imgShown)
+    h+='<button type="button" class="morebtn" id="imgMore">もっと見る（あと'+(filtered.length-imgShown)+'セット）</button>';
+  }
+  h+='<div class="imgfootbar"><span class="sum"><b>'+selected.length+'セット・'+selItems+'種</b> 選択中</span>'
+   +'<button type="button" class="next" data-imgstep="2"'+(selItems?"":" disabled")+'>次へ ›</button></div>';
+ }else if(imgStep===2){
+  const first=selected.length?cardsOf(selected[0])[0]:null;
+  const fr=first?rec(first.id):{o:0,t:0};
+  h+='<p style="font-weight:700;color:var(--sub);margin:8px 2px 4px">'
+   +selected.length+'セット・'+selItems+'種を1枚にします。見た目はこれだけ選べばOK。</p>';
+  if(first){
+   h+='<div class="imgsample">'+phHtml(first)
+    +(imgOpt.own?'<span class="sbadge own">'+Math.max(fr.o,1)+'枚</span>':"")
+    +(imgOpt.want?'<span class="sbadge want"'+(imgOpt.own?"":' style="top:8px"')+'>♡ あと'+Math.max(wantOf(fr),1)+'枚</span>':"")
+    +'<div class="slabel">'+esc(first.member||"集合・全体")+(first.cut?" "+esc(cutLabel(first.cut)):"")+'</div></div>'
+    +'<p style="text-align:center;color:var(--sub);font-weight:700;font-size:13px;margin:4px 0 12px">こんな感じのカードが並びます</p>';
+  }
+  h+='<p class="seclabel">バッジ</p>'
+   +'<label class="imgtoggle"><input type="checkbox" data-imgopt="own"'+(imgOpt.own?" checked":"")+'>'
+   +'<span>持ってる枚数を出す<small>カードの右上に「◯枚」</small></span><span class="dot" style="background:var(--acc)"></span></label>'
+   +'<label class="imgtoggle"><input type="checkbox" data-imgopt="want"'+(imgOpt.want?" checked":"")+'>'
+   +'<span>求めてる枚数を出す<small>カードの右上に「♡ あと◯枚」</small></span><span class="dot" style="background:var(--pink)"></span></label>'
+   +'<p class="seclabel">並べ方</p>'
+   +'<div class="seg">'
+   +'<button type="button" data-imgdir="v" class="'+(imgOpt.dir==="v"?"on":"")+'">縦に並べる<small>セットを上から順に</small></button>'
+   +'<button type="button" data-imgdir="h" class="'+(imgOpt.dir==="h"?"on":"")+'">横に並べる<small>セットを横に並べて</small></button>'
+   +'</div>'
+   +'<p class="seclabel">ほか</p>'
+   +'<label class="imgtoggle"><input type="checkbox" data-imgopt="fade"'+(imgOpt.fade?" checked":"")+'>'
+   +'<span>持ってないものを薄くする<small>持ってるものが目立ちます</small></span></label>'
+   +'<label class="imgtoggle"><input type="checkbox" data-imgopt="group"'+(imgOpt.group?" checked":"")+'>'
+   +'<span>セットごとに分ける<small>セット名の見出しが付きます</small></span></label>'
+   +'<div class="imgfootbar"><button type="button" class="back" data-imgstep="1">‹ 戻る</button>'
+   +'<span class="sum"><b>'+selected.length+'セット・'+selItems+'種</b></span>'
+   +'<button type="button" class="next" data-imgstep="3"'+(selItems?"":" disabled")+'>画像をつくる</button></div>';
+ }else{
+  h+='<p class="imgmsg" id="imgMsg">'
+   +(selItems?selected.length+'セット・'+selItems+'種でつくります'
+     :"セットが選ばれていません。戻って選んでね。")
+   +'</p><div class="imgbar" id="imgBar"><i></i></div><canvas id="imgPreview"></canvas>'
+   +'<div class="tradefoot" id="imgFoot" style="display:none">'
+   +'<button type="button" class="bigbtn pink" id="imgSave">保存する</button>'
+   +'<button type="button" class="bigbtn light" id="imgShare">シェアする</button></div>'
+   +'<div class="tradefoot"><button type="button" class="bigbtn light" data-imgstep="2">‹ 見た目を変える</button>'
+   +'<button type="button" class="bigbtn light" data-imgstep="1">セットを選び直す</button></div>';
+ }
+ return h+scopeHtml();
 }
 const imgCache=new Map();
 function loadImg(src){
@@ -1453,8 +1564,7 @@ function loadGridFast(src,card){
 function warmImageCache(){
  try{
   const picked=collectForImage();
-  const items=picked.give.slice(0,60).concat(picked.want.slice(0,60));
-  const srcs=[...new Set(items.map(x=>imgOf(x.c)).filter(Boolean))];
+  const srcs=[...new Set(picked.cards.map(c=>imgOf(c)).filter(Boolean))];
   mapLimit(srcs,6,src=>loadImg(src));
  }catch(e){}
 }
@@ -1493,119 +1603,164 @@ async function makeImage(scroll){
  const token=++imgGenToken;
  const t0=performance.now();
  const picked=collectForImage();
- const give=picked.give.slice(0,60),want=picked.want.slice(0,60);
- const items=give.concat(want);
+ const series=picked.series,items=picked.cards;
  const msg=$("imgMsg"),cv=$("imgPreview"),bar=$("imgBar");
  if(!msg||!cv)return;
  imgBlobCache=null;
  if(!items.length){
-  msg.textContent="持ってるもの・求めてるものがまだありません。「持ってる」「求めてる」の＋を押してね。";
+  msg.textContent="セットが選ばれていません。戻って選んでね。";
   cv.style.display="none";$("imgFoot").style.display="none";if(bar)bar.style.display="none";return;
  }
  const setBar=(done,total)=>{
   if(bar){bar.style.display="block";bar.firstElementChild.style.width=Math.round(done/total*100)+"%";}
   msg.textContent="つくっています… "+done+" / "+total+" 種類";
  };
- {
-  /* 左「譲」・右「求」。枚数が多い側は列を増やし、縦に伸ばして全件入れる */
-  const colsFor=n=>n<=1?1:n===2?2:n<=6?3:n<=12?4:5;
-  const cw=272,gap=14,panelPad=22,imgH=330,txtH=104,ch=imgH+txtH+18;
-  const gCols=colsFor(give.length),wCols=colsFor(want.length);
-  const panelW=(n,cols)=>n?panelPad*2+cols*cw+(cols-1)*gap:430;
-  const giveW=panelW(give.length,gCols),wantW=panelW(want.length,wCols);
-  const gRows=Math.max(1,Math.ceil(give.length/gCols));
-  const wRows=Math.max(1,Math.ceil(want.length/wCols));
-  const rows=Math.max(gRows,wRows);
-  const head=200,secHead=124,outer=36,midGap=30,bottom=44;
-  const panelY=head,panelH=secHead+rows*ch+20;
-  const giveX=outer,wantX=outer+giveW+midGap;
-  cv.width=outer*2+giveW+midGap+wantW;
-  cv.height=panelY+panelH+bottom;
-  const ctx=cv.getContext("2d");
-  if(!ctx)return;
-  paintTradeBg(ctx,cv,{giveX:giveX,wantX:wantX,giveW:giveW,wantW:wantW,
-   panelY:panelY,panelH:panelH,giveN:give.length,wantN:want.length});
-  const pos=[];
-  give.forEach((x,i)=>pos.push({px:giveX+panelPad+(i%gCols)*(cw+gap),
-   py:panelY+secHead+Math.floor(i/gCols)*ch}));
-  want.forEach((x,i)=>pos.push({px:wantX+panelPad+(i%wCols)*(cw+gap),
-   py:panelY+secHead+Math.floor(i/wCols)*ch}));
-  /* 空いている側には案内を出す */
-  ctx.textAlign="center";ctx.fillStyle="#9a8ab5";
-  ctx.font='800 27px "M PLUS 1p",sans-serif';
-  if(!give.length)ctx.fillText("持ってるものがまだありません",giveX+giveW/2,panelY+secHead+ch/2);
-  if(!want.length)ctx.fillText("求めてるものがまだありません",wantX+wantW/2,panelY+secHead+ch/2);
-  /* 先に枠と文字だけ描いて、画像は読み込めた順に差し込む */
-  items.forEach((x,i)=>{
-   const c=x.c,{px,py}=pos[i];
-   ctx.fillStyle="#ffffff";roundRect(ctx,px,py,cw,ch-8,18);ctx.fill();
-   ctx.strokeStyle=x.kind==="give"?"#f3c3d6":"#d8c6f0";ctx.lineWidth=3;
-   roundRect(ctx,px,py,cw,ch-8,18);ctx.stroke();
-   ctx.fillStyle=x.kind==="give"?"#fdf0f5":"#f2ecfb";
-   roundRect(ctx,px+10,py+10,cw-20,imgH,13);ctx.fill();
-   ctx.textAlign="center";
-   const name=(c.member||"集合・全体")+(c.cut?" "+cutLabel(c.cut):"");
-   ctx.fillStyle="#463a5e";
-   fitFont(ctx,name,cw-24,29,"800",'"M PLUS 1p",sans-serif');
-   ctx.fillText(name,px+cw/2,py+10+imgH+42);
-   ctx.fillStyle="#7d7296";
-   fitFont(ctx,c.series.t,cw-24,22,"700",'"M PLUS 1p",sans-serif');
-   ctx.fillText(c.series.t,px+cw/2,py+10+imgH+78);
-  });
-  cv.style.display="block";
-  setBar(0,items.length);
-  await mapLimit(items,8,async(x,i)=>{
-   const c=x.c,src=imgOf(c);
-   const loaded=src?await loadGridFast(src,c):null;
-   if(token!==imgGenToken)return;
-   const {px,py}=pos[i],r=rec(c.id);
-   const bx=px+10,by=py+10,bw=cw-20,bh=imgH;
-   ctx.save();roundRect(ctx,bx,by,bw,bh,13);ctx.clip();
-   const im=loaded?loaded.img:null,grid=loaded?loaded.grid:null;
-   if(im){
-    const rect=cropKind(c)?cropRect(c,grid):null;
-    const sx=rect?rect.x*im.width:0,sy=rect?rect.y*im.height:0;
-    const sw=rect?rect.w*im.width:im.width,sh=rect?rect.h*im.height:im.height;
-    const sc=rect?Math.max(bw/sw,bh/sh):Math.min(bw/sw,bh/sh);
-    ctx.fillStyle="#ffffff";ctx.fillRect(bx,by,bw,bh);
-    ctx.drawImage(im,sx,sy,sw,sh,bx+(bw-sw*sc)/2,by+(bh-sh*sc)/2,sw*sc,sh*sc);
-   }else{
-    ctx.fillStyle=x.kind==="give"?"#fdf0f5":"#f2ecfb";ctx.fillRect(bx,by,bw,bh);
-    ctx.fillStyle=c.member?COLORS[c.member]:"#c9b8e8";
-    ctx.beginPath();ctx.arc(bx+bw/2,by+bh/2-22,42,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle="#fff";ctx.textAlign="center";ctx.font='900 42px "Zen Maru Gothic",sans-serif';
-    ctx.fillText(c.member?c.member[0]:"？",bx+bw/2,by+bh/2-7);
-    ctx.fillStyle="#7d7296";ctx.font='800 21px "M PLUS 1p",sans-serif';
-    ctx.fillText("画像なし",bx+bw/2,by+bh/2+50);
-   }
-   ctx.restore();
-   const n=x.kind==="want"?"求 あと"+wantOf(r)+"枚":"譲 "+r.o+"枚";
-   ctx.font='800 25px "M PLUS Rounded 1c",sans-serif';
-   const nw=ctx.measureText(n).width+36;
-   ctx.fillStyle=x.kind==="give"?"#e88bb0":"#9b7ed9";
-   roundRect(ctx,bx+8,by+8,nw,46,23);ctx.fill();
-   ctx.fillStyle="#fff";ctx.textAlign="center";
-   ctx.fillText(n,bx+8+nw/2,by+41);
-   if(r.s>0){ctx.fillStyle="#d9a92c";roundRect(ctx,bx+bw-98,by+8,90,46,23);ctx.fill();
-    ctx.fillStyle="#fff";ctx.fillText("直筆"+r.s,bx+bw-53,by+41);}
-  },(done,total)=>{if(token===imgGenToken)setBar(done,total);});
-  if(token!==imgGenToken)return;
+ /* 全メンバー×全カットをグリッドに並べる1枚画像 */
+ const total=items.length;
+ const cw=total<=60?232:total<=120?206:total<=240?182:160;
+ const gap=12,secPad=20,imgH=Math.round(cw*1.32);
+ const showSeries=!imgOpt.group&&series.length>1;
+ const labelH=showSeries?66:46;
+ const ch=imgH+labelH+12;
+ const sections=(imgOpt.group?series.map(s=>({s:s,cards:cardsOf(s)}))
+   :[{s:null,cards:items}]).map(sec=>{
+  const baseCols=imgOpt.dir==="h"?6:9;
+  const cols=Math.max(1,Math.min(baseCols,sec.cards.length));
+  const rows=Math.ceil(sec.cards.length/cols);
+  return {s:sec.s,cards:sec.cards,cols:cols,rows:rows,
+   w:secPad*2+cols*cw+(cols-1)*gap,
+   h:(sec.s?66:secPad)+rows*ch+(rows-1)*gap+secPad};
+ });
+ const head=158,outer=32,secGap=24,bottom=52;
+ if(imgOpt.dir==="h"){
+  cv.width=outer*2+sections.reduce((a,x)=>a+x.w,0)+secGap*(sections.length-1);
+  cv.height=head+Math.max.apply(null,sections.map(x=>x.h))+bottom;
+ }else{
+  cv.width=outer*2+Math.max.apply(null,sections.map(x=>x.w));
+  cv.height=head+sections.reduce((a,x)=>a+x.h,0)+secGap*(sections.length-1)+bottom;
  }
+ const ctx=cv.getContext("2d");
+ if(!ctx)return;
+ let ownTypes=0,wantN=0;
+ items.forEach(c=>{const r=rec(c.id);if(r.o>0)ownTypes++;wantN+=wantOf(r);});
+ paintGridBg(ctx,cv,{
+  title:series.length===1?series[0].t:"=LOVE 生写真・グッズ",
+  sub:series.length+"セット・"+total+"種　所持 "+ownTypes+"種"
+   +(wantN?"　求め あと"+wantN+"枚":"")+"　"+new Date().toLocaleDateString("ja-JP")});
+ /* セクションとカードの位置を決める */
+ const pos=new Map();
+ let sx=outer,sy=head;
+ sections.forEach(sec=>{
+  sec.x=sx;sec.y=sy;
+  ctx.fillStyle="rgba(255,255,255,.8)";
+  roundRect(ctx,sec.x,sec.y,sec.w,sec.h,26);ctx.fill();
+  ctx.strokeStyle="#d8c6f0";ctx.lineWidth=3.5;
+  roundRect(ctx,sec.x,sec.y,sec.w,sec.h,26);ctx.stroke();
+  if(sec.s){
+   drawHeart(ctx,sec.x+38,sec.y+36,13,"#e88bb0");
+   ctx.textAlign="left";ctx.fillStyle="#6b4fae";
+   fitFont(ctx,sec.s.t,sec.w-190,31,"900",'"Zen Maru Gothic",sans-serif');
+   ctx.fillText(sec.s.t,sec.x+62,sec.y+47);
+   ctx.textAlign="right";ctx.fillStyle="#9a8ab5";
+   ctx.font='800 23px "M PLUS 1p",sans-serif';
+   ctx.fillText(sec.cards.length+"種",sec.x+sec.w-24,sec.y+47);
+  }
+  const top=sec.y+(sec.s?66:secPad);
+  sec.cards.forEach((c,i)=>{
+   pos.set(c.id,{px:sec.x+secPad+(i%sec.cols)*(cw+gap),
+    py:top+Math.floor(i/sec.cols)*(ch+gap)});
+  });
+  if(imgOpt.dir==="h")sx+=sec.w+secGap;else sy+=sec.h+secGap;
+ });
+ /* 先に枠と名前だけ描いて、画像は読み込めた順に差し込む */
+ items.forEach(c=>{
+  const p=pos.get(c.id);
+  ctx.fillStyle="#ffffff";roundRect(ctx,p.px,p.py,cw,ch,16);ctx.fill();
+  ctx.strokeStyle="#e0d3f2";ctx.lineWidth=2.5;
+  roundRect(ctx,p.px,p.py,cw,ch,16);ctx.stroke();
+  ctx.fillStyle="#f2ecfb";
+  roundRect(ctx,p.px+6,p.py+6,cw-12,imgH,11);ctx.fill();
+  /* カード下の名前バー */
+  ctx.fillStyle="rgba(70,58,94,.9)";
+  roundRect(ctx,p.px+6,p.py+6+imgH+2,cw-12,labelH-4,9);ctx.fill();
+  ctx.textAlign="center";ctx.fillStyle="#ffffff";
+  const name=(c.member||"集合・全体")+(c.cut?" "+cutLabel(c.cut):"");
+  if(showSeries){
+   ctx.fillStyle="#cdbce9";
+   fitFont(ctx,c.series.t,cw-26,19,"700",'"M PLUS 1p",sans-serif');
+   ctx.fillText(c.series.t,p.px+cw/2,p.py+6+imgH+27);
+   ctx.fillStyle="#ffffff";
+   fitFont(ctx,name,cw-22,25,"800",'"M PLUS 1p",sans-serif');
+   ctx.fillText(name,p.px+cw/2,p.py+6+imgH+58);
+  }else{
+   fitFont(ctx,name,cw-22,26,"800",'"M PLUS 1p",sans-serif');
+   ctx.fillText(name,p.px+cw/2,p.py+6+imgH+34);
+  }
+ });
+ cv.style.display="block";
+ setBar(0,total);
+ await mapLimit(items,8,async c=>{
+  const src=imgOf(c);
+  const loaded=src?await loadGridFast(src,c):null;
+  if(token!==imgGenToken)return;
+  const p=pos.get(c.id),r=rec(c.id);
+  const bx=p.px+6,by=p.py+6,bw=cw-12,bh=imgH;
+  const faded=imgOpt.fade&&r.o===0;
+  ctx.save();roundRect(ctx,bx,by,bw,bh,11);ctx.clip();
+  if(faded)ctx.globalAlpha=.32;
+  const im=loaded?loaded.img:null,grid=loaded?loaded.grid:null;
+  if(im){
+   const rect=cropKind(c)?cropRect(c,grid):null;
+   const sx2=rect?rect.x*im.width:0,sy2=rect?rect.y*im.height:0;
+   const sw=rect?rect.w*im.width:im.width,sh=rect?rect.h*im.height:im.height;
+   const sc=rect?Math.max(bw/sw,bh/sh):Math.min(bw/sw,bh/sh);
+   ctx.fillStyle="#ffffff";ctx.fillRect(bx,by,bw,bh);
+   ctx.drawImage(im,sx2,sy2,sw,sh,bx+(bw-sw*sc)/2,by+(bh-sh*sc)/2,sw*sc,sh*sc);
+  }else{
+   ctx.fillStyle="#f2ecfb";ctx.fillRect(bx,by,bw,bh);
+   ctx.fillStyle=c.member?COLORS[c.member]:"#c9b8e8";
+   ctx.beginPath();ctx.arc(bx+bw/2,by+bh/2-20,40,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle="#fff";ctx.textAlign="center";ctx.font='900 40px "Zen Maru Gothic",sans-serif';
+   ctx.fillText(c.member?c.member[0]:"？",bx+bw/2,by+bh/2-6);
+   ctx.fillStyle="#7d7296";ctx.font='800 20px "M PLUS 1p",sans-serif';
+   ctx.fillText("画像なし",bx+bw/2,by+bh/2+48);
+  }
+  ctx.restore();
+  /* 右上のバッジ：所持枚数／♡あと◯枚 */
+  const bfs=Math.max(20,Math.round(cw*.115));
+  let badgeY=by+8;
+  const badge=(text,color)=>{
+   ctx.font='800 '+bfs+'px "M PLUS Rounded 1c",sans-serif';
+   const w=ctx.measureText(text).width+30,h=bfs+18;
+   ctx.fillStyle=color;roundRect(ctx,bx+bw-8-w,badgeY,w,h,h/2);ctx.fill();
+   ctx.strokeStyle="#ffffff";ctx.lineWidth=3;roundRect(ctx,bx+bw-8-w,badgeY,w,h,h/2);ctx.stroke();
+   ctx.fillStyle="#fff";ctx.textAlign="center";
+   ctx.fillText(text,bx+bw-8-w/2,badgeY+h/2+bfs*.36);
+   badgeY+=h+7;
+  };
+  if(imgOpt.own&&r.o>0)badge(r.o+"枚","#9b7ed9");
+  if(imgOpt.want&&wantOf(r)>0)badge("♡ あと"+wantOf(r)+"枚","#e88bb0");
+  if(r.s>0){
+   ctx.font='800 '+bfs+'px "M PLUS Rounded 1c",sans-serif';
+   const text="直筆"+r.s,w=ctx.measureText(text).width+28,h=bfs+18;
+   ctx.fillStyle="#d9a92c";roundRect(ctx,bx+8,by+bh-8-h,w,h,h/2);ctx.fill();
+   ctx.fillStyle="#fff";ctx.textAlign="center";
+   ctx.fillText(text,bx+8+w/2,by+bh-8-h/2+bfs*.36);
+  }
+ },(done,t)=>{if(token===imgGenToken)setBar(done,t);});
+ if(token!==imgGenToken)return;
  cv.style.display="block";
  if(bar)bar.style.display="none";
  /* 保存・シェアを押した瞬間に使えるよう、先にJPEG化しておく */
- imgBlobName="ikorabu-trade.jpg";
+ imgBlobName="ikorabu-collection.jpg";
  imgBlobCache=await new Promise(res=>cv.toBlob(res,"image/jpeg",0.92));
  if(token!==imgGenToken)return;
  const sec=((performance.now()-t0)/1000).toFixed(1);
- const capped=(picked.give.length>give.length||picked.want.length>want.length);
- msg.textContent="譲"+give.length+"種・求"+want.length+"種を入れました（"+sec+"秒）"
-  +(capped?"。多いので譲・求それぞれ最初の60種類までです。":"。")
-  +"下のボタンで保存・シェアできます。";
+ msg.textContent=series.length+"セット・"+total+"種を入れました（"+sec+"秒）。下のボタンで保存・シェアできます。";
  $("imgFoot").style.display="flex";
  if(scroll)cv.scrollIntoView({behavior:"smooth",block:"center"});
 }
-function paintTradeBg(ctx,cv,L){
+function paintGridBg(ctx,cv,L){
  const grad=ctx.createLinearGradient(0,0,cv.width,cv.height);
  grad.addColorStop(0,"#f7f1fd");grad.addColorStop(.55,"#f3eafd");grad.addColorStop(1,"#fdeef4");
  ctx.fillStyle=grad;ctx.fillRect(0,0,cv.width,cv.height);
@@ -1618,38 +1773,16 @@ function paintTradeBg(ctx,cv,L){
  const scallop=(x,y)=>{ctx.beginPath();ctx.arc(x,y,13,0,Math.PI*2);ctx.fill();ctx.stroke();};
  for(let x=52;x<=cv.width-52;x+=36){scallop(x,22);scallop(x,cv.height-22);}
  for(let y=52;y<=cv.height-52;y+=36){scallop(22,y);scallop(cv.width-22,y);}
- /* 四隅のリボンとハート */
- drawBow(ctx,74,66,34,"#d9b8ec");drawBow(ctx,cv.width-74,66,34,"#f2b8d0");
- drawBow(ctx,74,cv.height-66,30,"#f2b8d0");drawBow(ctx,cv.width-74,cv.height-66,30,"#d9b8ec");
- drawHeart(ctx,150,58,15,"#e88bb0");drawHeart(ctx,cv.width-150,58,15,"#b79ae0");
+ drawBow(ctx,74,66,32,"#d9b8ec");drawBow(ctx,cv.width-74,66,32,"#f2b8d0");
+ drawBow(ctx,74,cv.height-62,28,"#f2b8d0");drawBow(ctx,cv.width-74,cv.height-62,28,"#d9b8ec");
  /* タイトル */
  ctx.textAlign="center";ctx.fillStyle="#7a5fc0";
- fitFont(ctx,"=LOVE 生写真 トレード",cv.width-340,56,"900",'"Zen Maru Gothic",sans-serif');
- ctx.fillText("=LOVE 生写真 トレード",cv.width/2,92);
+ fitFont(ctx,L.title,cv.width-320,54,"900",'"Zen Maru Gothic",sans-serif');
+ ctx.fillText(L.title,cv.width/2,88);
  ctx.font='700 26px "M PLUS 1p",sans-serif';ctx.fillStyle="#9a8ab5";
- ctx.fillText(new Date().toLocaleDateString("ja-JP"),cv.width/2,136);
- drawHeart(ctx,cv.width/2-170,124,11,"#e88bb0");
- drawHeart(ctx,cv.width/2+170,124,11,"#b79ae0");
- /* 譲・求パネル */
- const panel=(x,w,label,sub,color,soft)=>{
-  ctx.fillStyle="rgba(255,255,255,.78)";
-  roundRect(ctx,x,L.panelY,w,L.panelH,28);ctx.fill();
-  ctx.strokeStyle=color;ctx.lineWidth=4;
-  roundRect(ctx,x,L.panelY,w,L.panelH,28);ctx.stroke();
-  /* 見出しのリボン */
-  const cx=x+w/2;
-  drawBow(ctx,cx-118,L.panelY+52,30,color);
-  drawBow(ctx,cx+118,L.panelY+52,30,color);
-  ctx.fillStyle=soft;roundRect(ctx,cx-82,L.panelY+16,164,72,36);ctx.fill();
-  ctx.strokeStyle=color;ctx.lineWidth=3;roundRect(ctx,cx-82,L.panelY+16,164,72,36);ctx.stroke();
-  ctx.fillStyle="#6b4fae";ctx.textAlign="center";
-  ctx.font='900 48px "Zen Maru Gothic",sans-serif';
-  ctx.fillText(label,cx,L.panelY+68);
-  ctx.font='800 24px "M PLUS 1p",sans-serif';ctx.fillStyle="#9a8ab5";
-  ctx.fillText(sub,cx,L.panelY+112);
- };
- panel(L.giveX,L.giveW,"譲","持ってるもの・"+L.giveN+"種","#e88bb0","#fdeef4");
- panel(L.wantX,L.wantW,"求","求めてるもの・"+L.wantN+"種","#9b7ed9","#efe7fa");
+ ctx.fillText(L.sub,cv.width/2,130);
+ drawHeart(ctx,cv.width/2-320,118,11,"#e88bb0");
+ drawHeart(ctx,cv.width/2+320,118,11,"#b79ae0");
 }
 async function imgBlob(){
  if(imgBlobCache)return imgBlobCache;
@@ -1885,7 +2018,7 @@ function openHelp(){
   +'<p><b style="color:var(--ink)">メンバー一覧</b>：ホームでメンバーを選ぶと、その人のグッズ全部が見られて、その場で記録できます。</p>'
   +'<p><b style="color:var(--ink)">譲り</b>：持ってるものが、そのまま譲りになります。別に入力しなくて大丈夫です。</p>'
   +'<p><b style="color:var(--ink)">トレード管理</b>：「＋新規取引」から、取引する相手のXアカウント名・日時・場所・トレするものを入れて管理できます。譲・求の一覧もタブで見られます。</p>'
-  +'<p><b style="color:var(--ink)">画像生成</b>：左に譲（持ってるもの）・右に求（求めてるもの）が並んだ画像がすぐできます。保存・シェアもできます。</p>'
+  +'<p><b style="color:var(--ink)">画像生成</b>：セットを選んで、見た目を選ぶと、全メンバー×全カットが並んだ画像ができます。持ってる枚数・求めてる枚数のバッジも付けられます。保存・シェアもできます。</p>'
   +'<p>記録はこの端末の中だけに保存されます。名前やアカウントはいりません。</p></div>');
 }
 function bindSheet(){
@@ -1949,7 +2082,7 @@ function render(keepScroll){
  if(activeDeals>0){bd.style.display="";bd.textContent=activeDeals;}
  else bd.style.display="none";
  bindMain();watchCrops();
- if(view==="image")setTimeout(()=>{if(view==="image")makeImage(false);},0);
+ if(view==="image"&&imgStep===3)setTimeout(()=>{if(view==="image"&&imgStep===3)makeImage(false);},0);
  if(view==="home"&&!window._imgWarmed){
   window._imgWarmed=true;
   const warm=()=>warmImageCache();
@@ -1970,7 +2103,7 @@ function keepFocus(id,fn){
 }
 function bindMain(){
  const main=$("main");
- main.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
+ main.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{if(b.dataset.go==="image")imgStep=1;go(b.dataset.go);});
  main.querySelectorAll("[data-allmembers]").forEach(b=>b.onclick=()=>{
   listMember="すべて";listCat="すべて";listQ="";listSort="new";listShown=40;go("list");
  });
@@ -1988,7 +2121,6 @@ function bindMain(){
  const mg=$("memberGroup");if(mg)mg.onchange=()=>{memberGroup=mg.checked;memberShown=24;render(true);};
  const mmo=$("memberMore");if(mmo)mmo.onclick=()=>{memberShown+=24;render(true);};
  main.querySelectorAll("[data-listmember]").forEach(b=>b.onclick=()=>{listMember=b.dataset.listmember;listShown=40;render(true);});
- main.querySelectorAll("[data-imgmember]").forEach(b=>b.onclick=()=>{imgMember=b.dataset.imgmember;render(true);});
  main.querySelectorAll("[data-set]").forEach(b=>b.onclick=()=>openSet(b.dataset.set));
  main.querySelectorAll("[data-cardopen]").forEach(b=>b.onclick=()=>openCardSheet(b.dataset.cardopen));
  main.querySelectorAll("#catChips button").forEach(b=>b.onclick=()=>{listCat=b.dataset.cat;listShown=40;render(true);});
@@ -2033,13 +2165,53 @@ function bindMain(){
  const sti=$("selToImage");
  if(sti)sti.onclick=()=>{
   if(!tradeSel.size){toast("先にチェックで選んでね");return;}
-  go("image");
+  imgSel=new Set([...tradeSel].map(id=>id.split("|")[0]));
+  imgStep=1;go("image");
  };
  ["addOpen2","addOpen3","addOpen4"].forEach(id=>{const b=$(id);if(b)b.onclick=openAdd;});
  const hb=$("helpOpen2");if(hb)hb.onclick=openHelp;
- const cs=$("clearSel");if(cs)cs.onclick=()=>{tradeSel.clear();render(true);};
  const ish=$("imgShare");if(ish)ish.onclick=shareImage;
  const isa=$("imgSave");if(isa)isa.onclick=saveImage;
+ main.querySelectorAll("[data-imgstep]").forEach(b=>b.onclick=()=>{
+  imgStep=+b.dataset.imgstep;render();window.scrollTo(0,0);
+ });
+ const iq=$("imgQ");
+ if(iq)iq.oninput=()=>keepFocus("imgQ",()=>{imgQ=iq.value.trim();imgShown=60;});
+ const imo=$("imgMore");if(imo)imo.onclick=()=>{imgShown+=60;render(true);};
+ main.querySelectorAll("[data-imgset]").forEach(c=>c.onchange=()=>{
+  imgEnsureSel();
+  const id=c.dataset.imgset,s=seriesById(id);
+  if(c.checked){
+   const n=imgItemCount(imgSelectedSeries())+(s?cardsOf(s).length:0);
+   if(n>IMG_MAX){toast("1枚に入るのは"+IMG_MAX+"種までです");render(true);return;}
+   imgSel.add(id);
+  }else imgSel.delete(id);
+  render(true);
+ });
+ const iall=$("imgAll");
+ if(iall)iall.onclick=()=>{
+  imgEnsureSel();
+  let n=imgItemCount(imgSelectedSeries()),skipped=0;
+  imgFilteredSeries().forEach(s=>{
+   if(imgSel.has(s.id))return;
+   const c=cardsOf(s).length;
+   if(n+c<=IMG_MAX){imgSel.add(s.id);n+=c;}else skipped++;
+  });
+  render(true);
+  if(skipped)toast("上限"+IMG_MAX+"種まで選んでいます（あと"+skipped+"セットは入りません）");
+ };
+ const inone=$("imgNone");
+ if(inone)inone.onclick=()=>{
+  imgEnsureSel();
+  imgFilteredSeries().forEach(s=>imgSel.delete(s.id));
+  render(true);
+ };
+ main.querySelectorAll("[data-imgopt]").forEach(c=>c.onchange=()=>{
+  imgOpt[c.dataset.imgopt]=c.checked;render(true);
+ });
+ main.querySelectorAll("[data-imgdir]").forEach(b=>b.onclick=()=>{
+  imgOpt.dir=b.dataset.imgdir;render(true);
+ });
  main.querySelectorAll("[data-stab]").forEach(b=>b.onclick=()=>{statsTab=b.dataset.stab;render(true);});
  main.querySelectorAll("[data-rank]").forEach(b=>b.onclick=()=>{
   memberSel=b.dataset.rank;memberShown=24;go("member");
@@ -2099,10 +2271,12 @@ document.addEventListener("click",e=>{
 });
 $("tabs").addEventListener("click",e=>{
  const b=e.target.closest("button[data-view]");if(!b)return;
+ if(b.dataset.view==="image"&&view!=="image")imgStep=1;
  go(b.dataset.view);
 });
 $("backBtn").onclick=()=>{
- if(view==="detail")go(detailBack==="detail"?"list":detailBack);
+ if(view==="image"&&imgStep>1){imgStep--;render();window.scrollTo(0,0);}
+ else if(view==="detail")go(detailBack==="detail"?"list":detailBack);
  else if(view==="deal")go("trade");
  else if(view==="member")go("home");
  else go("home");
