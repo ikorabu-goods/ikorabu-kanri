@@ -688,7 +688,7 @@ function watchCrops(){
 
 /* ===== 状態 ===== */
 let view="home"; /* home|collection|list|detail|trade|image|stats|mypage */
-let detailId=null, detailBack="list", detailMode="member", detailMember=null, detailFilter="all";
+let detailId=null, detailBack="list", detailMode="all", detailMember=null, detailFilter="all";
 let listCat="すべて", listQ="", listSort="new", listShown=40;
 let colQ="", colMember="すべて", colShown=60, colSort="new";
 let tradeTab="give", tradeMember="すべて", tradeSort="new", tradeSel=new Set(), tradeShown=60;
@@ -986,7 +986,7 @@ function renderDetail(){
   +'<div class="meta">'+esc(s.c)+' ／ 全'+st.total+'種'
   +(s.note?' ／ '+esc(s.note):"")+'</div></div>'
   +'<div class="seg" id="detailMode" style="margin-top:12px">'
-  +[["member","メンバー別"],["all","全メンバー"],["status","所持状況"]].map(m=>
+  +[["all","全メンバー"],["member","メンバー別"],["status","所持状況"]].map(m=>
    '<button type="button" data-dmode="'+m[0]+'" class="'+(detailMode===m[0]?"on":"")+'">'+m[1]+'</button>').join("")
   +'</div>';
  if(detailMode==="member"&&ms.length){
@@ -1562,7 +1562,7 @@ function openAdd(){
   const s={id:"custom-"+Date.now(),c:$("fCat").value,t:name,m:m,
    cuts:cuts.length?cuts:[""],note:"自分で追加したもの"};
   store.custom.push(s);save();
-  detailId=s.id;detailBack="list";detailMode="member";detailMember=null;detailFilter="all";
+  detailId=s.id;detailBack="list";detailMode="all";detailMember=null;detailFilter="all";
   view="detail";closeSheet();render();window.scrollTo(0,0);
  });
 }
@@ -1652,7 +1652,7 @@ function render(keepScroll){
 }
 function go(v){view=v;render();window.scrollTo(0,0);}
 function openSet(id,back){
- detailId=id;detailBack=back||view;detailMode="member";detailMember=null;detailFilter="all";
+ detailId=id;detailBack=back||view;detailMode="all";detailMember=null;detailFilter="all";
  go("detail");
 }
 function keepFocus(id,fn){
