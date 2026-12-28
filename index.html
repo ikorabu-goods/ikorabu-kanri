@@ -179,6 +179,9 @@ select.sel{min-height:48px;border:2px solid var(--line);border-radius:999px;padd
 /* member page */
 .memgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 6px;margin-top:6px}
 .memgrid .mbtn .faceimg{width:58px;height:58px;margin:0 auto;border:3px solid var(--line);display:block}
+.allface{display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#efe7fa,#fdeef4);color:var(--pink);font-size:26px;font-weight:900}
+.memgrid .mbtn .allface{width:58px;height:58px;margin:0 auto;border:3px solid var(--line);border-radius:50%}
+.memtab .allface{width:60px;height:74px;margin:0 auto;border-radius:14px;border:2.5px solid var(--line)}
 .memhead{display:flex;align-items:center;gap:14px}
 .memhead .faceimg{width:76px;height:76px;border:3px solid var(--pink)}
 .memhead h2{margin:0;font-size:23px}
@@ -352,7 +355,7 @@ function faceHtml(member,cls){
   +'</span>';
 }
 function memChipsHtml(current,attr){
- return '<div class="memchips"><button type="button" class="memchip allchip'+(current==="すべて"?" on":"")+'" data-'+attr+'="すべて">すべて</button>'
+ return '<div class="memchips"><button type="button" class="memchip allchip'+(current==="すべて"?" on":"")+'" data-'+attr+'="すべて">全メンバー</button>'
   +MEMBERS.map(m=>'<button type="button" class="memchip'+(current===m?" on":"")+'" data-'+attr+'="'+esc(m)+'">'
    +faceHtml(m)+esc(SHORT[m])+'</button>').join("")+'</div>';
 }
@@ -780,7 +783,8 @@ function renderHome(){
   +'</div></div></section>'
   +'<section class="panel"><h3>♡ メンバー一覧</h3>'
   +'<p style="color:var(--sub);font-weight:700;font-size:14px;margin:0 0 4px">メンバーを選ぶと、その人のグッズ全部（生写真・ミニフォト・缶バッジ・封入・アクスタなど）が見られます。</p>'
-  +'<div class="memgrid">'+MEMBERS.map(m=>
+  +'<div class="memgrid"><button type="button" class="mbtn" data-allmembers="1"><span class="allface">♡</span><span class="mname">全メンバー</span></button>'
+  +MEMBERS.map(m=>
    '<button type="button" class="mbtn" data-memberpage="'+esc(m)+'">'+faceHtml(m)
    +'<span class="mname">'+esc(SHORT[m])+(store.oshi.includes(m)?' <span style="color:var(--pink)">♥</span>':"")+'</span></button>').join("")
   +'</div></section>'
@@ -804,7 +808,8 @@ function renderMember(){
  }));
  let own=0,ownN=0,want=0,give=0,signed=0;
  myCards.forEach(c=>{const r=rec(c.id);if(r.o>0)own++;ownN+=r.o;want+=wantOf(r);give+=r.g;signed+=r.s;});
- let h='<div class="memtabs">'+MEMBERS.map(x=>
+ let h='<div class="memtabs"><button type="button" class="memtab" data-allmembers="1"><span class="allface">♡</span><span class="nm">全メンバー</span></button>'
+  +MEMBERS.map(x=>
    '<button type="button" class="memtab'+(m===x?" on":"")+'" data-membersel="'+esc(x)+'">'
    +faceHtml(x,"memface")+'<span class="nm">'+esc(x)+'</span></button>').join("")+'</div>'
   +'<section class="panel"><div class="memhead">'+faceHtml(m)
@@ -1664,6 +1669,9 @@ function keepFocus(id,fn){
 function bindMain(){
  const main=$("main");
  main.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
+ main.querySelectorAll("[data-allmembers]").forEach(b=>b.onclick=()=>{
+  listMember="すべて";listCat="すべて";listQ="";listSort="new";listShown=40;go("list");
+ });
  main.querySelectorAll("[data-memberpage]").forEach(b=>b.onclick=()=>{
   memberSel=b.dataset.memberpage;memberShown=24;go("member");
  });
