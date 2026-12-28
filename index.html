@@ -419,7 +419,7 @@ footer{text-align:center;color:var(--sub);font-size:12.5px;font-weight:700;margi
 </div></nav>
 <div class="overlay" id="sheetOverlay"><div class="sheet" id="sheetBody" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast"></div>
-<script src="data.js?v=20261228-1256"></script>
+<script src="data.js?v=20261228-1301"></script>
 <script>
 "use strict";
 const MEMBERS=["大谷映美里","大場花菜","音嶋莉沙","齋藤樹愛羅","齊藤なぎさ","佐々木舞香","佐竹のん乃","髙松瞳","瀧脇笙古","野口衣織","諸橋沙夏","山本杏奈"];
@@ -1589,7 +1589,7 @@ function collectForImage(){
  let sections=[];
  if(imgOpt.splitGiveWant){
   [["give","譲ります","持ってるもの",isGive],
-   ["want","求めてます","あとほしいもの",isWant]].forEach(side=>{
+   ["want","求めてます","ほしいもの",isWant]].forEach(side=>{
    let sideCards=0;
    g.groups.forEach(gr=>{
     const cards=[];
@@ -1626,14 +1626,14 @@ function collectForImage(){
  return {series:series,base:base,sections:sections,total:total,
   truncated:truncated,compCount:g.compCount,baraCount:g.baraCount};
 }
-/* カードに付ける数字バッジ。譲り＝持ってる枚数、求め＝あと何枚か */
+/* カードに付ける数字バッジ。譲り＝持ってる枚数、求め＝ほしい枚数 */
 function imgBadgeSpecs(card,tone){
  const r=rec(card.id),out=[];
  if(r.o>0&&imgOpt.givePos!=="none"&&tone!=="want")
   out.push({kind:"give",text:"譲 "+r.o+"枚",pos:imgOpt.givePos,
    color:(IMG_BADGE_COLORS[imgOpt.giveColor]||IMG_BADGE_COLORS.pink).hex});
  if(wantOf(r)>0&&imgOpt.wantPos!=="none"&&tone!=="give")
-  out.push({kind:"want",text:"求 あと"+wantOf(r)+"枚",pos:imgOpt.wantPos,
+  out.push({kind:"want",text:"求 "+wantOf(r)+"枚",pos:imgOpt.wantPos,
    color:(IMG_BADGE_COLORS[imgOpt.wantColor]||IMG_BADGE_COLORS.lavender).hex});
  return out;
 }
@@ -1711,9 +1711,9 @@ function imgSampleHtml(){
  };
  return '<div class="imgsample2">'
   +badge("譲 2枚",imgOpt.givePos,(IMG_BADGE_COLORS[imgOpt.giveColor]||IMG_BADGE_COLORS.pink).hex)
-  +badge("求 あと1枚",imgOpt.wantPos,(IMG_BADGE_COLORS[imgOpt.wantColor]||IMG_BADGE_COLORS.lavender).hex)
+  +badge("求 1枚",imgOpt.wantPos,(IMG_BADGE_COLORS[imgOpt.wantColor]||IMG_BADGE_COLORS.lavender).hex)
   +'<span class="slabel2">メンバー名 ポーズ</span></div>'
-  +'<p class="imgnote" style="text-align:center">数字の場所と色の見本です。「譲 2枚」＝持ってる2枚、「求 あと1枚」＝あと1枚ほしい、という意味です</p>';
+  +'<p class="imgnote" style="text-align:center">数字の場所と色の見本です。「譲 2枚」＝持ってる2枚、「求 1枚」＝1枚ほしい、という意味です</p>';
 }
 function renderImgStep2(){
  const selected=imgSelectedSeries(),selItems=imgItemCount(selected);
@@ -1728,11 +1728,11 @@ function renderImgStep2(){
   imgOptSegHtml("compGroup",[[true,"まとめて出す"],[false,"まとめない"]]));
  h+=card("そろってないセット（バラ）","全部は持っていないセットを、まとめて出すかどうか",
   imgOptSegHtml("baraGroup",[[true,"まとめて出す"],[false,"まとめない"]]));
- h+=card("譲ります／求めてます","持ってるもの（譲ります）と、あとほしいもの（求めてます）を分けて出すかどうか",
+ h+=card("譲ります／求めてます","持ってるもの（譲ります）と、ほしいもの（求めてます）を分けて出すかどうか",
   imgOptSegHtml("splitGiveWant",[[true,"分けて出す"],[false,"混ぜて出す"]]));
  h+=card("「譲ります」の数字","持ってる枚数（例：譲 2枚）を置く場所と色",
   imgPosSegHtml("givePos")+imgColorPickHtml("giveColor"));
- h+=card("「求めてます」の数字","あと何枚ほしいか（例：求 あと1枚）を置く場所と色",
+ h+=card("「求めてます」の数字","何枚ほしいか（例：求 1枚）を置く場所と色",
   imgPosSegHtml("wantPos")+imgColorPickHtml("wantColor")+imgSampleHtml());
  h+=card("並べ方","カードをどの向きに並べるか",
   imgOptSegHtml("layout",[["vertical","上から下へ（縦）"],["horizontal","左から右へ（横）"]]));
@@ -1976,7 +1976,7 @@ async function makeImage(scroll){
  paintImgBg(ctx,cv,title,sub);
  /* 凡例：「譲」「求」の数字の意味を画像の中に書く */
  {
-  const legend=[["譲 ○枚 ＝ 持ってる枚数","#d6336c"],["求 あと○枚 ＝ あとほしい枚数","#7b5cc9"]];
+  const legend=[["譲 ○枚 ＝ 持ってる枚数","#d6336c"],["求 ○枚 ＝ ほしい枚数","#7b5cc9"]];
   ctx.font='900 24px "M PLUS 1p",sans-serif';
   const widths=legend.map(l=>ctx.measureText(l[0]).width+56);
   let lx=(cv.width-(widths[0]+widths[1]+18))/2;
@@ -2054,7 +2054,7 @@ async function makeImage(scroll){
   const r=rec(c.id);
   const bx=e.px+6,by=e.py+6,bw=cw-12,bh=imgH;
   ctx.save();roundRect(ctx,bx,by,bw,bh,11);ctx.clip();
-  if(r.o===0)ctx.globalAlpha=.32; /* 持ってないものは薄く */
+  if(r.o===0&&wantOf(r)===0&&e.tone!=="want")ctx.globalAlpha=.32; /* 持ってなくて求めてもいないものだけ薄く。求めのカードは薄くしない */
   const im=loaded?loaded.img:null,grid=loaded?loaded.grid:null;
   if(im){
    const rect=cropKind(c)?cropRect(c,grid):null;
