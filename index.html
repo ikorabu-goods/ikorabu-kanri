@@ -813,7 +813,7 @@ function renderMember(){
   +'<div class="statlist" style="margin-top:12px">'
   +'<div class="row">所持<span class="v num">'+own+' / '+myCards.length+' 種・'+ownN+' 枚</span></div>'
   +'<div class="row">求め<span class="v num">あと'+want+' 枚</span></div>'
-  +'<div class="row">譲り（所持のうち）<span class="v num">'+give+' 枚</span></div>'
+  +'<div class="row">譲り<span class="v num">'+give+' 枚</span></div>'
   +'<div class="row">直筆<span class="v num">'+signed+' 枚</span></div>'
   +'</div><div class="pbar"><i style="width:'+(myCards.length?Math.round(own/myCards.length*100):0)+'%"></i></div></section>'
   +'<div class="chips">'+["すべて"].concat(CATEGORIES).map(c=>
@@ -966,7 +966,7 @@ function detailCardHtml(card,showSeries){
   +'<div class="cpose">'+esc(cutLabel(card.cut))+'</div>'
   +ctrHtml(card,"o",r.o)
   +'<div class="minict"><div><div class="lab">集めたい（あと）</div>'+ctrHtml(card,"t",want)+'</div>'
-  +'<div><div class="lab">譲り（所持のうち）</div>'+ctrHtml(card,"g",r.g)+'</div></div>'
+  +'<div><div class="lab">譲り</div>'+ctrHtml(card,"g",r.g)+'</div></div>'
   +'</article>';
 }
 function renderDetail(){
@@ -1059,7 +1059,7 @@ function tradeRowHtml(card,kind,r,checkable){
   +'<span class="who" style="display:block">'+esc(card.member||"メンバー確認中")
   +(card.cut?" "+esc(cutLabel(card.cut)):"")
   +(kind==="want"?" ・持ってる"+r.o+"枚":"")
-  +((kind==="give"||kind==="plan")?" ・所持"+r.o+"枚のうち"+r.g+"枚を譲り":"")
+  +((kind==="give"||kind==="plan")?" ・譲り"+r.g+"枚":"")
   +(kind==="plan"?" ・求め あと"+wantOf(r)+"枚":"")
   +(kind==="own"?(r.g>0?" ・譲り "+r.g+"枚":""):"")
   +'</span>'
@@ -1524,9 +1524,9 @@ function openCardSheet(id){
   +phHtml(card).replace(/<\/div>$/,'<span class="stamp">♥</span></div>')+'</article></div>'
   +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px" id="sheetCtrs">'
   +row("o","持ってる",r.o)+row("t","集めたい（あと）",wantOf(r),"あと")
-  +row("g","譲り（所持のうち）",r.g)+row("s","直筆",r.s)
+  +row("g","譲り",r.g)+row("s","直筆",r.s)
   +'</div>'
-  +'<p style="font-weight:900;color:var(--deep);margin:16px 0 0">所持'+r.o+'枚のうち、'+r.g+'枚を譲りに出しています</p>'
+  +'<p style="font-weight:900;color:var(--deep);margin:16px 0 0">譲り '+r.g+' 枚</p>'
   +'<div class="givequick"><button type="button" class="all" data-giveall="'+esc(id)+'"'
   +(r.o===0||r.g>=r.o?" disabled":"")+'>所持分を全部譲りに出す</button>'
   +'<button type="button" class="none" data-givenone="'+esc(id)+'"'
