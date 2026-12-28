@@ -65,6 +65,23 @@ h1,h2,h3,.maru{font-family:"Zen Maru Gothic",sans-serif}
 .seg button{flex:1;border:none;background:none;border-radius:999px;min-height:44px;font-weight:800;font-size:15px;color:var(--sub);padding:4px 2px}
 .seg button.on{background:var(--acc);color:#fff;box-shadow:0 3px 10px rgba(122,95,192,.35)}
 .seg button small{display:block;font-size:11px}
+/* category menu（セット一覧の分け方） */
+.catmenu{margin:2px 0 12px}
+.catmenubtn{width:100%;min-height:56px;border:2px solid var(--acc);background:var(--acc);color:#fff;border-radius:999px;font-family:"Zen Maru Gothic",sans-serif;font-size:17px;font-weight:900;letter-spacing:.06em;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 6px 18px rgba(122,95,192,.30);padding:8px 18px}
+.catmenubtn .cur{font-family:"M PLUS 1p",sans-serif;font-size:13px;font-weight:800;background:rgba(255,255,255,.24);border-radius:999px;padding:3px 12px;letter-spacing:0;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.catmenubtn .arr{font-size:15px;flex:none}
+.catmenubody{background:#fff;border:2px solid var(--line);border-radius:22px;margin-top:8px;padding:6px 16px 10px;box-shadow:0 8px 24px rgba(122,95,192,.12)}
+.catmenurow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:none;border-bottom:1.5px solid var(--line);min-height:58px;padding:8px 2px;font-size:17px;font-weight:900;color:var(--ink)}
+.catmenurow:last-child{border-bottom:none}
+.catmenurow .cnt{margin-left:auto;font-size:13px;color:var(--sub);font-weight:800;white-space:nowrap}
+.catmenurow .arr{color:var(--acc);font-size:16px;font-weight:900;flex:none}
+.catmenurow.on{color:var(--deep)}
+.catmenurow.on .nm::after{content:" ✓";color:var(--pink)}
+.catmenusub{padding:2px 0 10px 14px;border-bottom:1.5px solid var(--line)}
+.catmenusub button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:none;min-height:48px;padding:6px 8px;font-size:15.5px;font-weight:700;color:var(--sub);border-radius:12px}
+.catmenusub button .cnt{margin-left:auto;font-size:12.5px;font-weight:800;white-space:nowrap}
+.catmenusub button.on{background:var(--soft);color:var(--deep);font-weight:900}
+.catmenusub button.on .nm::after{content:" ✓";color:var(--pink)}
 .searchrow{display:flex;gap:8px;margin:4px 0 10px}
 .searchbox{flex:1;min-height:48px;border:2px solid var(--line);border-radius:999px;padding:8px 18px;background:#fff;min-width:0}
 select.sel{min-height:48px;border:2px solid var(--line);border-radius:999px;padding:8px 12px;background:#fff;font-weight:700}
@@ -421,7 +438,7 @@ footer{text-align:center;color:var(--sub);font-size:12.5px;font-weight:700;margi
 </div></nav>
 <div class="overlay" id="sheetOverlay"><div class="sheet" id="sheetBody" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast"></div>
-<script src="data.js?v=20261228-1308"></script>
+<script src="data.js?v=20261228-1400"></script>
 <script>
 "use strict";
 const MEMBERS=["大谷映美里","大場花菜","音嶋莉沙","齋藤樹愛羅","齊藤なぎさ","佐々木舞香","佐竹のん乃","髙松瞳","瀧脇笙古","野口衣織","諸橋沙夏","山本杏奈"];
@@ -854,6 +871,7 @@ function watchCrops(){
 let view="home"; /* home|collection|list|detail|trade|image|stats|mypage */
 let detailId=null, detailBack="list", detailMode="all", detailMember=null, detailFilter="all";
 let listCat="すべて", listQ="", listSort="new", listShown=40, listView="set", listCardShown=6;
+let listMode="all", listEvent=null, listMenuOpen=false, listMenuSec=null; /* セット一覧の分け方: all全アイテム/eventツアー・イベント/itemアイテム別 */
 let colQ="", colMember="すべて", colShown=60, colSort="new";
 let tradeTab="deals", listTab="give", tradeMember="すべて", tradeSort="new", tradeSel=new Set(), tradeShown=60;
 let dealId=null, dealQ="", dealFilter="すべて";
@@ -1061,16 +1079,97 @@ function setRowHtml(s){
   +'</span><span class="pbar" style="display:block"><i style="width:'+pct+'%"></i></span></span>'
   +'<span class="chev">›</span></button>';
 }
+/* ツアー・イベント名をシリーズ名・キーワードから判定する。
+   判定できないものは「その他」にまとめる（曲グッズ・封入・通常グッズなど）。 */
+function eventOf(s){
+ const t=s.t||"",x=t+" "+(s.kw||"");
+ if(/DOME LIVE|ドーム|全ては＝LOVE/.test(x))return "DOME LIVE「全ては＝LOVE」";
+ if(/STADIUM LIVE|Beyond/.test(x))return "STADIUM LIVE「Beyond “KYUN”♡」";
+ let m=t.match(/イコノイジョイ大運動会\s*(20\d\d)/);if(m)return "イコノイジョイ大運動会"+m[1];
+ if(/イコノイジョイ大感謝祭/.test(t))return "イコノイジョイ大感謝祭";
+ m=t.match(/イコノイジョイ\s*(20\d\d)/);if(m)return "イコノイジョイ "+m[1];
+ m=t.match(/イコノイフェス\s*(20\d\d)?/);if(m)return "イコノイフェス "+(m[1]||"2021");
+ if(/24girls/.test(t))return "24girls 2020（合同コンサート）";
+ m=t.match(/(\d+)周年/);if(m)return m[1]+"周年コンサート・ツアー";
+ if(/ARENA TOUR 2025|アリーナツアー2025/.test(t))return "アリーナツアー2025「〜Timeless Tales〜」";
+ if(/アリーナツアー2024/.test(t))return "アリーナツアー2024";
+ m=t.match(/全国ツアー(20\d\d)/);if(m)return "全国ツアー"+m[1];
+ if(/全国ツアー/.test(t))return "全国ツアー「全部、内緒。」";
+ if(/1stツアー/.test(t))return "1stツアー「今、この船に乗れ!」";
+ if(/冬ツアー|WINTER TOUR/.test(t))return "冬ツアー2020〜2021";
+ if(/My ideal/.test(t))return "日本武道館「You all are “My ideal”」";
+ if(/1stコンサート/.test(t))return "1stコンサート「初めまして、＝LOVEです。」";
+ if(/Solo concert|ソロコンサート/.test(t))return "ソロコンサート（諸橋沙夏）";
+ if(/卒業/.test(t))return "卒業コンサート";
+ if(/生誕/.test(t))return "生誕記念";
+ if(/コラボ|シナモロール/.test(t))return "コラボグッズ";
+ if(/福袋/.test(t))return "福袋";
+ if(/ツアー|TOUR/.test(t)){const y=String(s.d||"").slice(0,4);return "ツアーグッズ"+(y?"（"+y+"年）":"");}
+ if(/コンサート|LIVE|ライブ/.test(t))return "コンサート・ライブ（その他）";
+ return "その他";
+}
+/* ツアー・イベント一覧（新しい順、「その他」は最後）＋件数 */
+function eventList(){
+ const map=new Map();
+ allSeries().forEach(s=>{
+  const e=eventOf(s);
+  if(!map.has(e))map.set(e,{name:e,count:0,ord:Infinity});
+  const g=map.get(e);g.count++;g.ord=Math.min(g.ord,saleOrd(s));
+ });
+ return [...map.values()].sort((a,b)=>
+  (a.name==="その他")-(b.name==="その他")||a.ord-b.ord);
+}
+function listModeLabel(){
+ if(listMode==="event")return listEvent||"ツアー・イベントグッズ";
+ if(listMode==="item")return listCat==="すべて"?"アイテム別":listCat;
+ return "全アイテム";
+}
+function catMenuHtml(){
+ const total=allSeries().length;
+ const evs=eventList();
+ const evTotal=evs.filter(e=>e.name!=="その他").reduce((a,e)=>a+e.count,0);
+ const catCount=c=>allSeries().filter(s=>s.c===c).length;
+ let h='<div class="catmenu"><button type="button" class="catmenubtn" id="catMenuBtn" aria-expanded="'+listMenuOpen+'">'
+  +'<span>CATEGORY</span><span class="cur">'+esc(listModeLabel())+'</span>'
+  +'<span class="arr">'+(listMenuOpen?"∧":"∨")+'</span></button>';
+ if(listMenuOpen){
+  h+='<div class="catmenubody">'
+   +'<button type="button" class="catmenurow'+(listMode==="all"?" on":"")+'" data-listmode="all">'
+   +'<span class="nm">全アイテム</span><span class="cnt">'+total+'セット</span></button>'
+   +'<button type="button" class="catmenurow'+(listMode==="event"?" on":"")+'" data-listsec="event">'
+   +'<span class="nm">ツアー・イベントグッズ</span><span class="cnt">'+evTotal+'セット</span>'
+   +'<span class="arr">'+(listMenuSec==="event"?"∧":"∨")+'</span></button>';
+  if(listMenuSec==="event"){
+   h+='<div class="catmenusub">'+evs.map(e=>
+    '<button type="button" data-listevent="'+esc(e.name)+'" class="'
+    +(listMode==="event"&&listEvent===e.name?"on":"")+'"><span class="nm">'+esc(e.name)
+    +'</span><span class="cnt">'+e.count+'セット</span></button>').join("")+'</div>';
+  }
+  h+='<button type="button" class="catmenurow'+(listMode==="item"?" on":"")+'" data-listsec="item">'
+   +'<span class="nm">アイテム別</span><span class="cnt">'+total+'セット</span>'
+   +'<span class="arr">'+(listMenuSec==="item"?"∧":"∨")+'</span></button>';
+  if(listMenuSec==="item"){
+   h+='<div class="catmenusub">'+CATEGORIES.map(c=>
+    '<button type="button" data-listitem="'+esc(c)+'" class="'
+    +(listMode==="item"&&listCat===c?"on":"")+'"><span class="nm">'+esc(c)
+    +'</span><span class="cnt">'+catCount(c)+'セット</span></button>').join("")+'</div>';
+  }
+  h+='</div>';
+ }
+ return h+'</div>';
+}
 function renderList(){
  const hideEnc=store.settings&&store.settings.hideEnclosed;
- let list=allSeries().filter(s=>(listCat==="すべて"||s.c===listCat)&&matchQuery(s,listQ)
+ let list=allSeries().filter(s=>
+  (listMode==="all"
+   ||(listMode==="item"&&(listCat==="すべて"||s.c===listCat))
+   ||(listMode==="event"&&eventOf(s)===listEvent))
+  &&matchQuery(s,listQ)
   &&(listMember==="すべて"||membersOf(s).includes(listMember))
   &&!(hideEnc&&(s.c==="CD封入"||s.c==="DVD・Blu-ray封入")));
  list=sortedSeries(list);
  const cardMode=listView==="cards";
- let h='<div class="chips" id="catChips">'
-  +["すべて"].concat(CATEGORIES).map(c=>'<button type="button" data-cat="'+esc(c)+'" class="'+(listCat===c?"on":"")+'">'+esc(c)+'</button>').join("")
-  +'</div>'+memChipsHtml(listMember,"listmember")
+ let h=catMenuHtml()+memChipsHtml(listMember,"listmember")
   +(listMember!=="すべて"?'<button type="button" class="morebtn" data-memberpage="'+esc(listMember)+'">'+esc(listMember)+'のグッズ全部を見る</button>':"")
   +'<div class="searchrow"><input class="searchbox" id="listQ" type="search" placeholder="セット名・衣装で検索（例：ドーム）" value="'+esc(listQ)+'" aria-label="検索"></div>'
   +'<div class="seg" id="listViewSeg">'
@@ -1091,13 +1190,13 @@ function renderList(){
    listMember==="すべて"||c.member===listMember)})).filter(g=>g.cards.length);
   const totalCards=groups.reduce((a,g)=>a+g.cards.length,0);
   h+='<p style="font-weight:800;color:var(--sub);margin:2px 2px 4px">'
-   +esc(listCat==="すべて"?"全カテゴリ":listCat)+' <span class="num">'+groups.length+'</span> セット・<span class="num">'+totalCards+'</span> 種'
+   +esc(listModeLabel())+' <span class="num">'+groups.length+'</span> セット・<span class="num">'+totalCards+'</span> 種'
    +'　そのままスクロールして数を入れられます</p>';
   if(!groups.length)h+=emptyHtml("見つかりませんでした","検索やメンバーを変えてみてね。");
   else{
    let lastCat=null;
    groups.slice(0,listCardShown).forEach(g=>{
-    if(listCat==="すべて"&&g.s.c!==lastCat){
+    if(listMode==="all"&&g.s.c!==lastCat){
      lastCat=g.s.c;
      const catGroups=groups.filter(x=>x.s.c===lastCat);
      h+='<div class="cathead">♡ '+esc(lastCat)+'<span class="cnt">'+catGroups.length+'セット・'
@@ -2572,7 +2671,7 @@ function bindMain(){
  const main=$("main");
  main.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
  main.querySelectorAll("[data-allmembers]").forEach(b=>b.onclick=()=>{
-  listMember="すべて";listCat="すべて";listQ="";listSort="new";listShown=40;listView="set";listCardShown=6;go("list");
+  listMember="すべて";listCat="すべて";listMode="all";listEvent=null;listMenuOpen=false;listMenuSec=null;listQ="";listSort="new";listShown=40;listView="set";listCardShown=6;go("list");
  });
  main.querySelectorAll("[data-memberpage]").forEach(b=>b.onclick=()=>{
   memberSel=b.dataset.memberpage;memberShown=24;go("member");
@@ -2590,9 +2689,25 @@ function bindMain(){
  main.querySelectorAll("[data-listmember]").forEach(b=>b.onclick=()=>{listMember=b.dataset.listmember;listShown=40;listCardShown=6;render(true);});
  main.querySelectorAll("[data-set]").forEach(b=>b.onclick=()=>openSet(b.dataset.set));
  main.querySelectorAll("[data-cardopen]").forEach(b=>b.onclick=()=>openCardSheet(b.dataset.cardopen));
- main.querySelectorAll("#catChips button").forEach(b=>b.onclick=()=>{
-  listCat=b.dataset.cat;listShown=40;listCardShown=6;
-  listView=listCat==="すべて"?"set":"cards"; /* カテゴリを選んだら全カード一覧 */
+ const cmb=$("catMenuBtn");
+ if(cmb)cmb.onclick=()=>{listMenuOpen=!listMenuOpen;render(true);};
+ main.querySelectorAll("[data-listmode]").forEach(b=>b.onclick=()=>{
+  listMode="all";listEvent=null;listMenuOpen=false;listMenuSec=null;
+  listShown=40;listCardShown=6;listView="set";
+  render(true);
+ });
+ main.querySelectorAll("[data-listsec]").forEach(b=>b.onclick=()=>{
+  listMenuSec=listMenuSec===b.dataset.listsec?null:b.dataset.listsec;
+  render(true);
+ });
+ main.querySelectorAll("[data-listevent]").forEach(b=>b.onclick=()=>{
+  listMode="event";listEvent=b.dataset.listevent;listMenuOpen=false;
+  listShown=40;listCardShown=6;listView="cards"; /* 選んだら全カード一覧 */
+  render(true);
+ });
+ main.querySelectorAll("[data-listitem]").forEach(b=>b.onclick=()=>{
+  listMode="item";listCat=b.dataset.listitem;listMenuOpen=false;
+  listShown=40;listCardShown=6;listView="cards"; /* 選んだら全カード一覧 */
   render(true);
  });
  main.querySelectorAll("[data-listview]").forEach(b=>b.onclick=()=>{
