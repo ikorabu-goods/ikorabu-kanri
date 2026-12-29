@@ -106,6 +106,17 @@ select.sel{min-height:48px;border:2px solid var(--line);border-radius:999px;padd
 .compban.done small{color:#a07d1e}
 .compbara{text-align:center;font-weight:900;font-size:15px;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:999px;padding:8px 12px;margin:8px 0 2px}
 .compbara b{color:#b8860b}
+/* コンプ入力（メンバーごとのカードの上に出る金色の行。バラ＝各カードの「持ってる」とは別） */
+.compctr{grid-column:1/-1;display:flex;align-items:center;gap:10px;background:#fdf3d7;border:2px solid #d9a92c;border-radius:16px;padding:7px 8px 7px 14px;margin-top:6px}
+.compctr .lab{flex:1;min-width:0;font-weight:900;font-size:15.5px;color:#8a6410;line-height:1.3}
+.compctr .lab small{display:block;font-size:12px;font-weight:800;color:#a07d1e;margin-top:1px}
+.compctr .cctr{display:flex;align-items:center;gap:4px;flex:none}
+.compctr .cctr button{width:48px;height:46px;border-radius:999px;font-size:20px;font-weight:900}
+.compctr .cctr .minus{background:#fff;border:2px solid #d9a92c;color:#8a6410}
+.compctr .cctr .minus:disabled{opacity:.3}
+.compctr .cctr .plus{background:#d9a92c;border:none;color:#fff;box-shadow:0 3px 10px rgba(217,169,44,.5)}
+.compctr .cctr .n{min-width:44px;text-align:center;font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;font-size:21px;color:#8a6410}
+.compctr .cctr .n small{font-size:11px;display:block;line-height:1}
 .pbar{height:6px;border-radius:99px;background:var(--soft);overflow:hidden;margin-top:7px}
 .pbar i{display:block;height:100%;background:var(--acc);border-radius:99px}
 .chev{color:var(--acc);font-size:22px;font-weight:900;flex:none}
@@ -600,6 +611,58 @@ function compBaraStats(cards){
 function compBaraHtml(cb){
  if(!cb)return "";
  return '<div class="compbara">コンプ <b>'+cb.comp+' セット</b> ・ バラ <b>'+cb.bara+' 枚</b></div>';
+}
+/* ===== コンプ入力 =====
+   コンプ（1メンバー分の全カットがそろったもの）とバラ（そろってない分）は別に考える。
+   コンプの＋を1回押すと、そのメンバーの全カットの「持ってる」が1枚ずつ増える
+   （＝1枚ずつ入力しなくてよい）。−は全カットを1枚ずつ戻す。
+   記録の持ち方は今まで通りカードごとの「持ってる」(o) だけなので、
+   既存の記録・求め・取引・統計・画像生成・バックアップはそのまま使える。
+   コンプ数＝各カットの所持数の最小値、バラ＝余り（compBaraStats と同じ考え方）。
+   −はコンプが1セット以上あるときだけ押せる（コンプ0セットでバラだけあるときに
+   バラを消してしまうことがない）。−してもバラ枚数は変わらない
+   （全カット−1で、コンプ−1セット・バラはそのまま）。 */
+function memberCompInfo(s,member){
+ const mine=cardsOf(s).filter(c=>c.member===member);
+ if(!mine.length)return null;
+ let mn=Infinity,sum=0;
+ mine.forEach(c=>{const o=rec(c.id).o;if(o<mn)mn=o;sum+=o;});
+ return{comp:mn,bara:sum-mn*mine.length,cuts:mine.length};
+}
+function changeComp(seriesId,member,d){
+ const s=seriesById(seriesId);
+ if(!s||!member||(d!==1&&d!==-1))return false;
+ if(!compBaraStats(cardsOf(s)))return false; /* メンバー×カット構造のシリーズだけ */
+ const mine=cardsOf(s).filter(c=>c.member===member);
+ if(!mine.length)return false;
+ if(d<0&&mine.some(c=>rec(c.id).o<1))return false; /* コンプ0セットでは戻さない（バラを消さない） */
+ mine.forEach(c=>{
+  const r=rec(c.id);
+  r.o=Math.max(0,r.o+d); /* 求め(t)・直筆(s)・旧譲り(g) は触らない */
+  if(r.o===0&&r.t===0&&r.g===0&&r.s===0)delete store.counts[c.id];
+  else store.counts[c.id]={o:r.o,t:r.t,g:r.g,s:r.s};
+ });
+ save();
+ return true;
+}
+/* メンバーごとのコンプ入力行（そのメンバーのカードのすぐ上に全幅で出す）。
+   対象外のシリーズ・メンバーなしでは空。 */
+function compCtrHtml(s,member){
+ if(!member||!compBaraStats(cardsOf(s)))return "";
+ const info=memberCompInfo(s,member);
+ if(!info)return "";
+ const cuts=s.cuts||[];
+ const cutTxt=cuts.length<=4?cuts.map(cutLabel).join("・")+" まとめて":"全"+cuts.length+"種まとめて";
+ return '<div class="compctr" data-comp-row="'+esc(s.id+"|"+member)+'">'
+  +'<span class="lab">🏆 '+esc(member)+' コンプ'
+  +'<small>'+esc(cutTxt)+'1セット ／ バラ '+info.bara+' 枚</small></span>'
+  +'<span class="cctr"><button type="button" class="minus" data-compctr="'+esc(s.id)+'"'
+  +' data-member="'+esc(member)+'" data-d="-1"'+(info.comp<=0?" disabled":"")
+  +' aria-label="'+esc(member)+'のコンプを1セット減らす">−</button>'
+  +'<span class="n">'+info.comp+'<small>セット</small></span>'
+  +'<button type="button" class="plus" data-compctr="'+esc(s.id)+'"'
+  +' data-member="'+esc(member)+'" data-d="1"'
+  +' aria-label="'+esc(member)+'のコンプを1セット増やす">＋</button></span></div>';
 }
 /* メンバーごとの最後のカット（通常ヨリ）のカード右上に出すバッジ。
    そのメンバーの全カットを1枚以上持っていれば「コンプ」（複数セットそろっていれば「コンプ×○」）、
@@ -1147,7 +1210,7 @@ function renderMember(){
     +'<span class="meta">'+(g.s.d?String(g.s.d).slice(0,4)+"/"+String(g.s.d).slice(4,6)+"・":"")
     +'所持 '+g.cards.filter(c=>rec(c.id).o>0).length+'/'+g.cards.length+'種 ›</span></button>'
     +compBaraHtml(compBaraStats(g.cards))
-    +'<div class="cards">'+g.cards.map(c=>detailCardHtml(c,false)).join("")+'</div>';
+    +cardsGridHtml(g.cards,false);
   });
   if(groups.length>memberShown)
    h+='<button type="button" class="morebtn" id="memberMore">もっと見る（あと'+(groups.length-memberShown)+'セット）</button>';
@@ -1309,7 +1372,7 @@ function renderList(){
      +'<span class="meta">'+(g.s.d?String(g.s.d).slice(0,4)+"/"+String(g.s.d).slice(4,6)+"・":"")
      +'所持 '+g.cards.filter(c=>rec(c.id).o>0).length+'/'+g.cards.length+'種 ›</span></button>'
      +compBaraHtml(compBaraStats(g.cards))
-     +'<div class="cards">'+g.cards.map(c=>detailCardHtml(c,false)).join("")+'</div>';
+     +cardsGridHtml(g.cards,false);
    });
    if(groups.length>listCardShown)
     h+='<button type="button" class="morebtn" id="listMore">もっと見る（あと'+(groups.length-listCardShown)+'セット）</button>';
@@ -1371,6 +1434,21 @@ function detailCardHtml(card,showSeries){
   +'<div class="lab2">求めてる（あと）</div>'+ctrHtml(card,"t",want)
   +'</article>';
 }
+/* カード一覧のグリッド。メンバーが切り替わる所に、そのメンバーのコンプ入力行を入れる
+   （セット詳細・カードで全部見る・メンバー別ページで共通）。
+   showSeries は従来通り（詳細画面では index を渡してきたので、そのまま渡す）。 */
+function cardsGridHtml(cards,showSeries){
+ let h='<div class="cards">',lastKey=null;
+ cards.forEach((c,i)=>{
+  const key=c.series.id+"|"+(c.member||"");
+  if(key!==lastKey){
+   lastKey=key;
+   h+=compCtrHtml(c.series,c.member);
+  }
+  h+=detailCardHtml(c,showSeries==="index"?i:showSeries);
+ });
+ return h+'</div>';
+}
 function renderDetail(){
  const s=seriesById(detailId);
  if(!s)return emptyHtml("見つかりませんでした","");
@@ -1422,7 +1500,7 @@ function renderDetail(){
    +'</div></div></section>';
  }
  if(!cards.length)h+=emptyHtml("ここには何もありません","絞り込みを変えてみてね。");
- else h+='<div class="cards">'+cards.map(detailCardHtml).join("")+'</div>';
+ else h+=cardsGridHtml(cards,"index");
  h+='<div class="sumgrid">'
   +'<div class="sumbox"><small>所持</small><b>'+so+' / '+scopeCards.length+'</b></div>'
   +'<div class="sumbox"><small>直筆</small><b>'+ss+'</b></div>'
@@ -2697,6 +2775,7 @@ function openHelp(){
  openSheet(sheetHead("使い方","")
   +'<div style="font-weight:700;color:var(--sub);line-height:1.8">'
   +'<p><b style="color:var(--ink)">セット一覧</b>：セットを選ぶと、メンバーごとのカードが出ます。持ってるカードの＋を押すだけです。</p>'
+  +'<p><b style="color:var(--ink)">コンプとバラ</b>：ヒキ・チュウ・ヨリなどが全部そろったコンプは、メンバーごとの金色の「コンプ」行で＋を1回押すだけです（全カット分がまとめて記録されます）。そろってないバラは、各カードの「持ってる」で1枚ずつ入れてね。コンプの−は1セット分まとめて戻りますが、バラの枚数は消えません。</p>'
   +'<p><b style="color:var(--ink)">求めてる</b>：「求めてる」の＋を押すと「あと何枚ほしいか」が自動で出ます。</p>'
   +'<p><b style="color:var(--ink)">メンバー一覧</b>：ホームでメンバーを選ぶと、その人のグッズ全部が見られて、その場で記録できます。</p>'
   +'<p><b style="color:var(--ink)">譲り</b>：持ってるものが、そのまま譲りになります。別に入力しなくて大丈夫です。</p>'
@@ -3058,6 +3137,11 @@ function bindMain(){
 }
 /* カウンター（全体共通） */
 document.addEventListener("click",e=>{
+ const cb=e.target.closest("button[data-compctr]");
+ if(cb){
+  if(changeComp(cb.dataset.compctr,cb.dataset.member,+cb.dataset.d))render(true);
+  return;
+ }
  const b=e.target.closest("button[data-ctr]");
  if(!b)return;
  const id=b.dataset.ctr,f=b.dataset.f,d=+b.dataset.d,r=rec(id);
