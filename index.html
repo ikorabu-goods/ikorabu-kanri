@@ -98,6 +98,12 @@ select.sel{min-height:48px;border:2px solid var(--line);border-radius:999px;padd
 .setrow .meta{font-size:13px;color:var(--sub);font-weight:700;margin-top:3px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .newbadge{background:var(--pink);color:#fff;font-size:11px;font-weight:900;border-radius:999px;padding:2px 9px}
 .catpill{background:var(--soft);color:var(--deep);font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 9px}
+.compbadge{background:#d9a92c;color:#fff;font-size:11.5px;font-weight:900;border-radius:999px;padding:2px 9px}
+.compban{margin:12px 0 2px;border-radius:16px;padding:12px 14px;text-align:center;font-weight:900;font-size:16.5px;line-height:1.45}
+.compban.done{background:#fdf3d7;border:2px solid #d9a92c;color:#8a6410}
+.compban.yet{background:#fff;border:2px solid var(--line);color:var(--ink)}
+.compban small{display:block;font-size:13px;font-weight:800;color:var(--sub);margin-top:2px}
+.compban.done small{color:#a07d1e}
 .pbar{height:6px;border-radius:99px;background:var(--soft);overflow:hidden;margin-top:7px}
 .pbar i{display:block;height:100%;background:var(--acc);border-radius:99px}
 .chev{color:var(--acc);font-size:22px;font-weight:900;flex:none}
@@ -555,6 +561,18 @@ function seriesStats(s){
  cards.forEach(c=>{const r=rec(c.id);if(r.o>0)owned++;want+=wantOf(r);if(r.o>0)give++;signed+=r.s;});
  return{cards:cards,total:cards.length,owned:owned,want:want,give:give,signed:signed,
   complete:cards.length>1&&owned===cards.length};
+}
+/* コンプ判定：その範囲の全カードに「持ってる」が1枚以上あるか。あと何種かも返す。 */
+function compInfo(cards){
+ const owned=cards.filter(c=>rec(c.id).o>0).length;
+ return{total:cards.length,owned:owned,remain:cards.length-owned,
+  complete:cards.length>1&&owned===cards.length};
+}
+function compBanHtml(info,label){
+ if(info.total<=1)return "";
+ if(info.complete)
+  return '<div class="compban done">🏆 '+(label?esc(label)+" ":"")+'コンプ！<small>全'+info.total+'種、全部持ってます</small></div>';
+ return '<div class="compban yet">あと '+info.remain+' 種で'+(label?" "+esc(label)+"分が":"")+'コンプ<small>持ってる '+info.owned+' / '+info.total+' 種</small></div>';
 }
 function totals(){
  let ownTypes=0,ownCount=0,wantTypes=0,wantCount=0,giveTypes=0,giveCount=0,signed=0,comp=0;
@@ -1057,6 +1075,7 @@ function renderMember(){
    }
    const st=seriesStats(g.s);
    h+='<button type="button" class="serieshead" data-set="'+esc(g.s.id)+'"><span>'+esc(g.s.t)+'</span>'
+    +(compInfo(g.cards).complete?'<span class="compbadge">🏆 コンプ！</span>':"")
     +'<span class="meta">'+(g.s.d?String(g.s.d).slice(0,4)+"/"+String(g.s.d).slice(4,6)+"・":"")
     +'所持 '+g.cards.filter(c=>rec(c.id).o>0).length+'/'+g.cards.length+'種 ›</span></button>'
     +'<div class="cards">'+g.cards.map(c=>detailCardHtml(c,false)).join("")+'</div>';
@@ -1088,7 +1107,7 @@ function setRowHtml(s){
   +'<span class="info"><span class="t">'+esc(s.t)+'</span>'
   +'<span class="meta"><span class="catpill">'+esc(s.c)+'</span><span>全'+st.total+'種</span>'
   +'<span class="num">'+st.owned+'/'+st.total+'</span>'
-  +(st.complete?'<span>🏆コンプ</span>':"")+(s.hot?'<span class="newbadge">NEW</span>':"")
+  +(st.complete?'<span class="compbadge">🏆 コンプ！</span>':"")+(s.hot?'<span class="newbadge">NEW</span>':"")
   +(s.d?'<span class="num">'+String(s.d).slice(0,4)+'/'+String(s.d).slice(4,6)+'</span>':"")
   +'</span><span class="pbar" style="display:block"><i style="width:'+pct+'%"></i></span></span>'
   +'<span class="chev">›</span></button>';
@@ -1217,6 +1236,7 @@ function renderList(){
       +catGroups.reduce((a,x)=>a+x.cards.length,0)+'種</span></div>';
     }
     h+='<button type="button" class="serieshead" data-set="'+esc(g.s.id)+'"><span>'+esc(g.s.t)+'</span>'
+     +(compInfo(g.cards).complete?'<span class="compbadge">🏆 コンプ！</span>':"")
      +'<span class="meta">'+(g.s.d?String(g.s.d).slice(0,4)+"/"+String(g.s.d).slice(4,6)+"・":"")
      +'所持 '+g.cards.filter(c=>rec(c.id).o>0).length+'/'+g.cards.length+'種 ›</span></button>'
      +'<div class="cards">'+g.cards.map(c=>detailCardHtml(c,false)).join("")+'</div>';
@@ -1295,6 +1315,7 @@ function renderDetail(){
  let h='<div class="detailhead"><h2>'+esc(s.t)+'</h2>'
   +'<div class="meta">'+esc(s.c)+' ／ 全'+st.total+'種'
   +(s.note?' ／ '+esc(s.note):"")+'</div></div>'
+  +compBanHtml(compInfo(cardsOf(s)),"")
   +'<div class="seg" id="detailMode" style="margin-top:12px">'
   +[["all","全メンバー"],["member","メンバー別"],["status","所持状況"]].map(m=>
    '<button type="button" data-dmode="'+m[0]+'" class="'+(detailMode===m[0]?"on":"")+'">'+m[1]+'</button>').join("")
@@ -1305,7 +1326,8 @@ function renderDetail(){
    return '<button type="button" class="memtab'+(detailMember===m?" on":"")+'" data-dmember="'+esc(m)+'">'
     +((rep&&imgOf(rep))?phHtml(rep):faceHtml(m,"memface"))+'<span class="nm">'+esc(m)+'</span></button>';
   }).join("")+'</div>'
-  +'<p class="memname"><span class="heart">♡</span> '+esc(detailMember||"")+'</p>';
+  +'<p class="memname"><span class="heart">♡</span> '+esc(detailMember||"")+'</p>'
+  +compBanHtml(compInfo(cardsOf(s).filter(c=>c.member===detailMember)),detailMember||"");
  }
  h+='<div class="seg" id="detailFilter">'
   +[["all","すべて"],["own","所持"],["none","未所持"],["signed","直筆"]].map(f=>
@@ -1327,7 +1349,7 @@ function renderDetail(){
  h+='<div class="sumgrid">'
   +'<div class="sumbox"><small>所持</small><b>'+so+' / '+scopeCards.length+'</b></div>'
   +'<div class="sumbox"><small>直筆</small><b>'+ss+'</b></div>'
-  +'<div class="sumbox"><small>コンプ</small><b>'+(comp?"♡":"×")+'</b></div>'
+  +'<div class="sumbox"><small>コンプ</small><b>'+(comp?"コンプ！":"あと"+remain.length+"種")+'</b></div>'
   +'<div class="sumbox hot"><small>残り</small><b>'+remain.length+' 枚</b>'
   +(remain.length&&remain.length<=3?'<small>'+remain.map(c=>esc(cutLabel(c.cut)||SHORT[c.member]||"")).join("・")+'</small>':"")
   +'</div></div>'
@@ -2641,6 +2663,33 @@ function migrateRecords(){
     }
     return it;
    });
+  });
+ });
+ /* DOME LIVEグッズの二重登録を解消：旧称シリーズの記録は公式名シリーズへ移す
+    （メンバー・カットは同じ。枚数は最大値で合算、取引参照も付け替える）。 */
+ const dupMap={"s200":"s532","s202":"s578","s204":"s667"};
+ Object.keys(store.counts).forEach(k=>{
+  const p=k.split("|");
+  if(p.length!==3||!dupMap[p[0]])return;
+  const nk=dupMap[p[0]]+"|"+p[1]+"|"+p[2],old=store.counts[k],cur=store.counts[nk]||{o:0,t:0,g:0,s:0};
+  store.counts[nk]={o:Math.max(cur.o||0,old.o||0),t:Math.max(cur.t||0,old.t||0),
+   g:Math.max(cur.g||0,old.g||0),s:Math.max(cur.s||0,old.s||0)};
+  delete store.counts[k];changed=true;
+ });
+ (store.trades||[]).forEach(d=>{
+  ["give","want"].forEach(kind=>{
+   if(!Array.isArray(d[kind]))return;
+   const seen=new Set(),out=[];
+   d[kind].forEach(it=>{
+    if(it&&it.card){
+     const p=String(it.card).split("|");
+     if(p.length===3&&dupMap[p[0]]){it={...it,card:dupMap[p[0]]+"|"+p[1]+"|"+p[2]};changed=true;}
+     if(seen.has(it.card))return;
+     seen.add(it.card);
+    }
+    out.push(it);
+   });
+   d[kind]=out;
   });
  });
  const fourCutIds=new Set(SERIES.filter(s=>/4カットフォト/.test(s.t)).map(s=>s.id));
