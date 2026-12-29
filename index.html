@@ -104,6 +104,8 @@ select.sel{min-height:48px;border:2px solid var(--line);border-radius:999px;padd
 .compban.yet{background:#fff;border:2px solid var(--line);color:var(--ink)}
 .compban small{display:block;font-size:13px;font-weight:800;color:var(--sub);margin-top:2px}
 .compban.done small{color:#a07d1e}
+.compbtn{width:100%;min-height:48px;margin:8px 0 2px;border:2px solid #d9a92c;background:#fff;border-radius:999px;font-weight:900;font-size:15px;color:#8a6410}
+.compbtn.on{background:#fdf3d7}
 .pbar{height:6px;border-radius:99px;background:var(--soft);overflow:hidden;margin-top:7px}
 .pbar i{display:block;height:100%;background:var(--acc);border-radius:99px}
 .chev{color:var(--acc);font-size:22px;font-weight:900;flex:none}
@@ -468,6 +470,7 @@ try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.counts)store=s;}catch(
 if(!store.custom)store.custom=[];
 if(!store.oshi)store.oshi=[];
 if(!Array.isArray(store.trades))store.trades=[];
+if(!store.comp||typeof store.comp!=="object"||Array.isArray(store.comp))store.comp={};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){}}
 
 
@@ -560,18 +563,40 @@ function seriesStats(s){
  let owned=0,want=0,give=0,signed=0;
  cards.forEach(c=>{const r=rec(c.id);if(r.o>0)owned++;want+=wantOf(r);if(r.o>0)give++;signed+=r.s;});
  return{cards:cards,total:cards.length,owned:owned,want:want,give:give,signed:signed,
-  complete:cards.length>1&&owned===cards.length};
+  complete:cards.length>1&&(owned===cards.length||compManual(s.id)||compManualAllMembers(s))};
 }
-/* コンプ判定：その範囲の全カードに「持ってる」が1枚以上あるか。あと何種かも返す。 */
-function compInfo(cards){
+/* 手動コンプチェック：store.comp のキーは、セット全体＝シリーズID、メンバー別＝「シリーズID|メンバー名」。
+   チェックはチェックとして独立させ、「持ってる」のカウントは変えない。 */
+function compManual(sid,member){return !!(store.comp&&store.comp[member?sid+"|"+member:sid]);}
+function compManualAllMembers(s){
+ const ms=[...new Set(cardsOf(s).map(c=>c.member).filter(Boolean))];
+ return ms.length>0&&ms.every(m=>compManual(s.id,m));
+}
+function toggleComp(sid,member){
+ const k=member?sid+"|"+member:sid;
+ if(store.comp[k])delete store.comp[k];else store.comp[k]=1;
+ save();
+ return !!store.comp[k];
+}
+function compBtnHtml(sid,member){
+ const on=compManual(sid,member);
+ return '<button type="button" class="compbtn'+(on?" on":"")+'" data-compcheck="'+esc(sid)+'" data-compmember="'+esc(member||"")+'">'
+  +(on?"✓ "+(member?esc(member)+"分 ":"")+"コンプにチェック済み（押すと外れます）"
+      :"🏆 "+(member?esc(member)+"分 ":"")+"コンプしたらここを押してチェック")+'</button>';
+}
+/* コンプ判定：その範囲の全カードに「持ってる」が1枚以上あるか。あと何種かも返す。
+   手動チェック済みなら、数え終わっていなくてもコンプ表示にする。 */
+function compInfo(cards,sid,member){
  const owned=cards.filter(c=>rec(c.id).o>0).length;
+ const auto=cards.length>1&&owned===cards.length;
+ const manual=!!sid&&(compManual(sid,member)||compManual(sid));
  return{total:cards.length,owned:owned,remain:cards.length-owned,
-  complete:cards.length>1&&owned===cards.length};
+  complete:cards.length>1&&(auto||manual),manual:manual&&!auto};
 }
 function compBanHtml(info,label){
  if(info.total<=1)return "";
  if(info.complete)
-  return '<div class="compban done">🏆 '+(label?esc(label)+" ":"")+'コンプ！<small>全'+info.total+'種、全部持ってます</small></div>';
+  return '<div class="compban done">🏆 '+(label?esc(label)+" ":"")+'コンプ！<small>'+(info.manual?"自分でチェックしました":"全"+info.total+"種、全部持ってます")+'</small></div>';
  return '<div class="compban yet">あと '+info.remain+' 種で'+(label?" "+esc(label)+"分が":"")+'コンプ<small>持ってる '+info.owned+' / '+info.total+' 種</small></div>';
 }
 function totals(){
@@ -1075,7 +1100,7 @@ function renderMember(){
    }
    const st=seriesStats(g.s);
    h+='<button type="button" class="serieshead" data-set="'+esc(g.s.id)+'"><span>'+esc(g.s.t)+'</span>'
-    +(compInfo(g.cards).complete?'<span class="compbadge">🏆 コンプ！</span>':"")
+    +(compInfo(g.cards,g.s.id,m).complete?'<span class="compbadge">🏆 コンプ！</span>':"")
     +'<span class="meta">'+(g.s.d?String(g.s.d).slice(0,4)+"/"+String(g.s.d).slice(4,6)+"・":"")
     +'所持 '+g.cards.filter(c=>rec(c.id).o>0).length+'/'+g.cards.length+'種 ›</span></button>'
     +'<div class="cards">'+g.cards.map(c=>detailCardHtml(c,false)).join("")+'</div>';
@@ -1236,7 +1261,7 @@ function renderList(){
       +catGroups.reduce((a,x)=>a+x.cards.length,0)+'種</span></div>';
     }
     h+='<button type="button" class="serieshead" data-set="'+esc(g.s.id)+'"><span>'+esc(g.s.t)+'</span>'
-     +(compInfo(g.cards).complete?'<span class="compbadge">🏆 コンプ！</span>':"")
+     +(compInfo(g.cards,g.s.id,listMember==="すべて"?null:listMember).complete?'<span class="compbadge">🏆 コンプ！</span>':"")
      +'<span class="meta">'+(g.s.d?String(g.s.d).slice(0,4)+"/"+String(g.s.d).slice(4,6)+"・":"")
      +'所持 '+g.cards.filter(c=>rec(c.id).o>0).length+'/'+g.cards.length+'種 ›</span></button>'
      +'<div class="cards">'+g.cards.map(c=>detailCardHtml(c,false)).join("")+'</div>';
@@ -1310,12 +1335,15 @@ function renderDetail(){
  const scopeCards=detailMode==="member"&&detailMember?cardsOf(s).filter(c=>c.member===detailMember):cardsOf(s);
  const so=scopeCards.filter(c=>rec(c.id).o>0).length;
  const ss=scopeCards.reduce((a,c)=>a+rec(c.id).s,0);
- const comp=scopeCards.length>1&&so===scopeCards.length;
+ const compManualHere=(detailMode==="member"&&detailMember)
+  ?(compManual(s.id,detailMember)||compManual(s.id)):compManual(s.id);
+ const comp=(scopeCards.length>1&&so===scopeCards.length)||compManualHere;
  const remain=scopeCards.filter(c=>rec(c.id).o===0);
  let h='<div class="detailhead"><h2>'+esc(s.t)+'</h2>'
   +'<div class="meta">'+esc(s.c)+' ／ 全'+st.total+'種'
   +(s.note?' ／ '+esc(s.note):"")+'</div></div>'
-  +compBanHtml(compInfo(cardsOf(s)),"")
+  +compBanHtml(compInfo(cardsOf(s),s.id),"")
+  +compBtnHtml(s.id,null)
   +'<div class="seg" id="detailMode" style="margin-top:12px">'
   +[["all","全メンバー"],["member","メンバー別"],["status","所持状況"]].map(m=>
    '<button type="button" data-dmode="'+m[0]+'" class="'+(detailMode===m[0]?"on":"")+'">'+m[1]+'</button>').join("")
@@ -1327,7 +1355,8 @@ function renderDetail(){
     +((rep&&imgOf(rep))?phHtml(rep):faceHtml(m,"memface"))+'<span class="nm">'+esc(m)+'</span></button>';
   }).join("")+'</div>'
   +'<p class="memname"><span class="heart">♡</span> '+esc(detailMember||"")+'</p>'
-  +compBanHtml(compInfo(cardsOf(s).filter(c=>c.member===detailMember)),detailMember||"");
+  +compBanHtml(compInfo(cardsOf(s).filter(c=>c.member===detailMember),s.id,detailMember),detailMember||"")
+  +compBtnHtml(s.id,detailMember);
  }
  h+='<div class="seg" id="detailFilter">'
   +[["all","すべて"],["own","所持"],["none","未所持"],["signed","直筆"]].map(f=>
@@ -2419,7 +2448,7 @@ function memberStats(){
    let all=true;
    cards.forEach(c=>{const r=rec(c.id);own+=r.o;want+=wantOf(r);give+=r.o;signed+=r.s;
     if(r.o>0)owned++;else all=false;});
-   if(all&&cards.length>1)comp++;
+   if((all||compManual(s.id,m)||compManual(s.id))&&cards.length>1)comp++;
   });
   return{m,total,owned,own,want,give,signed,comp,rate:total?owned/total*100:0};
  });
@@ -2631,6 +2660,7 @@ function bindSheet(){
   store.custom=store.custom.filter(s=>s.id!==id);
   cardsCache.delete(id);
   Object.keys(store.counts).forEach(k=>{if(k.startsWith(id+"|"))delete store.counts[k];});
+  Object.keys(store.comp||{}).forEach(k=>{if(k===id||k.startsWith(id+"|"))delete store.comp[k];});
   save();openAdd();
  });
 }
@@ -2845,6 +2875,11 @@ function bindMain(){
  main.querySelectorAll("[data-dmode]").forEach(b=>b.onclick=()=>{detailMode=b.dataset.dmode;render(true);});
  main.querySelectorAll("[data-dmember]").forEach(b=>b.onclick=()=>{detailMember=b.dataset.dmember;render(true);});
  main.querySelectorAll("[data-dfilter]").forEach(b=>b.onclick=()=>{detailFilter=b.dataset.dfilter;render(true);});
+ main.querySelectorAll("[data-compcheck]").forEach(b=>b.onclick=()=>{
+  const on=toggleComp(b.dataset.compcheck,b.dataset.compmember||null);
+  render(true);
+  toast(on?"コンプにチェックしました":"チェックを外しました");
+ });
  main.querySelectorAll("[data-tradeview]").forEach(b=>b.onclick=()=>{tradeTab=b.dataset.tradeview;render(true);});
  main.querySelectorAll("[data-dealfilter]").forEach(b=>b.onclick=()=>{dealFilter=b.dataset.dealfilter;render(true);});
  main.querySelectorAll("[data-dealopen]").forEach(b=>b.onclick=()=>{dealId=b.dataset.dealopen;go("deal");});
@@ -2967,7 +3002,8 @@ function bindMain(){
      if(!data||typeof data.counts!=="object")throw new Error("bad");
      store={counts:data.counts||{},custom:Array.isArray(data.custom)?data.custom:[],
       oshi:Array.isArray(data.oshi)?data.oshi:[],settings:data.settings||{},
-      trades:Array.isArray(data.trades)?data.trades:[]};
+      trades:Array.isArray(data.trades)?data.trades:[],
+      comp:(data.comp&&typeof data.comp==="object"&&!Array.isArray(data.comp))?data.comp:{}};
      cardsCache.clear();save();migrateRecords();toast("バックアップから戻しました");
     }
    }catch(e){toast("ファイルを読み込めませんでした");}
