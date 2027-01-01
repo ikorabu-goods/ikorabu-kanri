@@ -1179,6 +1179,7 @@ function renderMember(){
   +'<label class="toggle"><input type="checkbox" id="memberGroup"'+(memberGroup?" checked":"")+'>集合・全体のグッズも表示する</label>';
  const pass=c=>{
   const r=rec(c.id);
+  if(memberFilter==="all"&&onlyOwnedOn())return r.o>0;
   if(memberFilter==="own")return r.o>0;
   if(memberFilter==="none")return r.o===0;
   if(memberFilter==="want")return wantOf(r)>0;
@@ -1323,15 +1324,18 @@ function catMenuHtml(){
  }
  return h+'</div>';
 }
+function onlyOwnedOn(){return !!(store.settings&&store.settings.onlyOwned);}
 function renderList(){
  const hideEnc=store.settings&&store.settings.hideEnclosed;
+ const onlyOwned=onlyOwnedOn();
  let list=allSeries().filter(s=>
   (listMode==="all"
    ||(listMode==="item"&&(listCat==="すべて"||s.c===listCat))
    ||(listMode==="event"&&eventOf(s)===listEvent))
   &&matchQuery(s,listQ)
   &&(listMember==="すべて"||membersOf(s).includes(listMember))
-  &&!(hideEnc&&(s.c==="CD封入"||s.c==="DVD・Blu-ray封入")));
+  &&!(hideEnc&&(s.c==="CD封入"||s.c==="DVD・Blu-ray封入"))
+  &&(!onlyOwned||cardsOf(s).some(c=>(listMember==="すべて"||c.member===listMember)&&rec(c.id).o>0)));
  list=sortedSeries(list);
  const cardMode=listView==="cards";
  let h=catMenuHtml()+memChipsHtml(listMember,"listmember")
@@ -1344,7 +1348,8 @@ function renderList(){
   +'<div class="selrow"><select class="sel" id="listSort" aria-label="並び替え">'
   +[["new","販売順（新しい順）"],["old","販売順（古い順）"],["name","名前順"],["rate","所持率が高い順"],["missing","残りが多い順"]]
    .map(o=>'<option value="'+o[0]+'"'+(listSort===o[0]?" selected":"")+'>'+o[1]+'</option>').join("")
-  +'</select><button type="button" class="sel" id="addOpen2" style="font-weight:800;color:var(--deep)">＋手入力で追加</button></div>';
+  +'</select><button type="button" class="sel" id="addOpen2" style="font-weight:800;color:var(--deep)">＋手入力で追加</button></div>'
+  +'<label class="toggle"><input type="checkbox" class="onlyOwnedToggle"'+(onlyOwned?" checked":"")+'>所持してるのだけ見る</label>';
  if(!list.length)h+=emptyHtml("見つかりませんでした","検索や種類を変えてみてね。");
  else if(!cardMode){
   h+=list.slice(0,listShown).map(setRowHtml).join("");
@@ -1352,7 +1357,7 @@ function renderList(){
  }else{
   /* カテゴリの全カードを1つの一覧で。その場で数を入れられる */
   const groups=list.map(s=>({s:s,cards:cardsOf(s).filter(c=>
-   listMember==="すべて"||c.member===listMember)})).filter(g=>g.cards.length);
+   (listMember==="すべて"||c.member===listMember)&&(!onlyOwned||rec(c.id).o>0))})).filter(g=>g.cards.length);
   const totalCards=groups.reduce((a,g)=>a+g.cards.length,0);
   h+='<p style="font-weight:800;color:var(--sub);margin:2px 2px 4px">'
    +esc(listModeLabel())+' <span class="num">'+groups.length+'</span> セット・<span class="num">'+totalCards+'</span> 種'
@@ -2644,6 +2649,7 @@ function renderMypage(){
   +'<button type="button" class="menurow" id="csvExport"><span class="ic">▦</span><span><b>所持・求の一括管理</b><span>CSVで書き出す</span></span><span class="sp"></span><span class="chev">›</span></button>'
   +'<button type="button" class="menurow" id="csvImportBtn"><span class="ic">⇪</span><span><b>CSVを取り込む</b><span>書き出したCSVを読み込む</span></span><span class="sp"></span><span class="chev">›</span></button>'
   +'<section class="panel"><h3>セットの表示設定</h3>'
+  +'<label class="toggle"><input type="checkbox" class="onlyOwnedToggle"'+(onlyOwnedOn()?" checked":"")+'>所持してるのだけ見る（セット一覧・メンバー別）</label>'
   +'<label class="toggle"><input type="checkbox" id="hideEnc"'+(hideEnc?" checked":"")+'>封入（CD・DVD）を一覧で隠す</label></section>'
   +'<button type="button" class="menurow" id="backupExport"><span class="ic">☁</span><span><b>データのバックアップ</b><span>記録をファイルに保存する</span></span><span class="sp"></span><span class="chev">›</span></button>'
   +'<button type="button" class="menurow" id="backupImportBtn"><span class="ic">⇩</span><span><b>バックアップから戻す</b><span>保存したファイルを読み込む</span></span><span class="sp"></span><span class="chev">›</span></button>'
@@ -3108,6 +3114,10 @@ function bindMain(){
   store.settings=store.settings||{};store.settings.hideEnclosed=he.checked;save();
   toast(he.checked?"封入を一覧で隠します":"封入も一覧に出します");
  };
+ main.querySelectorAll(".onlyOwnedToggle").forEach(tg=>tg.onchange=()=>{
+  store.settings=store.settings||{};store.settings.onlyOwned=tg.checked;save();render(true);
+  toast(tg.checked?"所持してるのだけ表示します":"全部表示します");
+ });
  const ce=$("csvExport");if(ce)ce.onclick=exportCsv;
  const be=$("backupExport");
  if(be)be.onclick=()=>{download("ikorabu-kanri-backup.json",JSON.stringify(store,null,1),"application/json");toast("バックアップを保存しました");};
